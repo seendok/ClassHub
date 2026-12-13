@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Menu, NotebookPen, Palmtree, Search, Settings as Cog, ShieldCheck, UserX, X } from 'lucide-react'
+import { CalendarDays, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Menu, NotebookPen, Palmtree, Search, Settings as Cog, ShieldCheck, Sparkles, UserX, X } from 'lucide-react'
 import { useStore } from './lib/store'
 import { useData } from './lib/data'
 import { fmt, isoWeek, todayISO } from './lib/dates'
 import { catOf, holOf } from './lib/types'
 import { Modal, Dot, Logo } from './components/ui'
+import { CHANGELOG, CURRENT_VERSION } from './lib/changelog'
 import Dashboard from './pages/Dashboard'
 import CalendarPage from './pages/Calendar'
 import Timetable from './pages/Timetable'
@@ -54,6 +55,43 @@ export default function App() {
   return <Shell />
 }
 
+const SEEN_KEY = 'ch-version-gesehen'
+const readSeen = () => { try { return localStorage.getItem(SEEN_KEY) } catch { return null } }
+
+/** Knopf mit Versionsnummer – öffnet die Liste aller Updates. Roter Punkt, solange die neue Version ungelesen ist. */
+export function VersionButton({ className = '' }: { className?: string }) {
+  const [open, setOpen] = useState(false)
+  const [seen, setSeen] = useState(readSeen)
+  const unseen = seen !== CURRENT_VERSION
+  const show = () => { setOpen(true); setSeen(CURRENT_VERSION); try { localStorage.setItem(SEEN_KEY, CURRENT_VERSION) } catch { /* */ } window.dispatchEvent(new Event('ch-version-seen')) }
+  return (
+    <>
+      <button onClick={show} className={`relative inline-flex min-h-[36px] items-center gap-2 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-ink-800 dark:hover:text-slate-100 ${className}`}
+        aria-label={`Version ${CURRENT_VERSION} – Neuigkeiten anzeigen`}>
+        <Sparkles size={14} />Version {CURRENT_VERSION}
+        {unseen && <span className="h-2 w-2 rounded-full bg-brand-600" aria-label="neu" />}
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Was ist neu?">
+        <ol className="relative space-y-5 border-l-2 border-slate-100 pl-5 dark:border-ink-700">
+          {CHANGELOG.map((p, i) => (
+            <li key={p.version} className="relative">
+              <span className={`absolute -left-[27px] top-1 h-3 w-3 rounded-full ring-4 ring-white dark:ring-ink-900 ${i === 0 ? 'bg-brand-600' : 'bg-slate-300 dark:bg-ink-600'}`} />
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className={`chip ${i === 0 ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-ink-800 dark:text-slate-300'}`}>v{p.version}</span>
+                <span className="font-semibold">{p.title}</span>
+                <span className="muted text-xs">{fmt(p.date)}</span>
+              </div>
+              <ul className="muted mt-1.5 list-disc space-y-0.5 pl-5 text-sm">
+                {p.changes.map((c) => <li key={c}>{c}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </Modal>
+    </>
+  )
+}
+
 /** Umschalter Admin-/normale Ansicht – nur sichtbar für Konten mit Admin-Rechten */
 export function AdminSwitch({ compact }: { compact?: boolean }) {
   const { realAdmin, adminMode, setAdminMode, toast } = useStore()
@@ -76,6 +114,8 @@ const MOBILE_TABS: Route[] = ['dashboard', 'kalender', 'eintraege', 'stundenplan
 function Shell() {
   const [route, setRoute] = useState<Route>(readRoute())
   const [more, setMore] = useState(false)
+  const [newVersion, setNewVersion] = useState(() => readSeen() !== CURRENT_VERSION)
+  useEffect(() => { const f = () => setNewVersion(false); window.addEventListener('ch-version-seen', f); return () => window.removeEventListener('ch-version-seen', f) }, [])
   const [search, setSearch] = useState(false)
   const { preview, isAdmin, adminMode, realAdmin, setAdminMode, me, signOut } = useStore()
   const { stale } = useData()
@@ -119,6 +159,7 @@ function Shell() {
           </div>
           <button className="btn-ghost !min-h-[36px] !px-2" onClick={() => signOut()} aria-label="Abmelden" title="Abmelden"><LogOut size={16} /></button>
         </div>
+        <VersionButton className="w-full justify-center" />
       </div>
     </nav>
   )
@@ -170,7 +211,7 @@ function Shell() {
           })}
           <button onClick={() => setMore(true)} aria-expanded={more}
             className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${!MOBILE_TABS.includes(route) ? 'text-brand-700 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
-            <span className={`grid h-8 w-12 place-items-center rounded-full ${!MOBILE_TABS.includes(route) ? 'bg-brand-100 dark:bg-ink-700' : ''}`}><Menu size={20} /></span>Mehr
+            <span className={`relative grid h-8 w-12 place-items-center rounded-full ${!MOBILE_TABS.includes(route) ? 'bg-brand-100 dark:bg-ink-700' : ''}`}><Menu size={20} />{newVersion && <span className="absolute right-2 top-1 h-2 w-2 rounded-full bg-brand-600" />}</span>Mehr
           </button>
         </div>
       </nav>
@@ -194,6 +235,7 @@ function Shell() {
             </div>
             {realAdmin && <div className="mt-3"><AdminSwitch /></div>}
             <button className="btn-outline mt-3 w-full" onClick={() => signOut()}><LogOut size={16} />Abmelden</button>
+            <div className="mt-2 flex justify-center"><VersionButton /></div>
           </div>
         </div>
       )}
