@@ -50,12 +50,12 @@ export default function Exams() {
         </div>
       </div>
 
-      <div className="card divide-y divide-slate-100 dark:divide-navy-800">
+      <div className="card divide-y divide-slate-100 dark:divide-ink-800">
         {list.length === 0 && <Empty icon={<ClipboardList size={22} />} title="Keine Prüfungen gefunden" />}
         {list.map((e) => {
           const dd = diffDays(today, e.date)
           return (
-            <button key={e.id} onClick={() => setEdit(e)} className="flex w-full flex-wrap items-center gap-4 px-4 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-navy-800/50">
+            <button key={e.id} onClick={() => setEdit(e)} className="flex w-full flex-wrap items-center gap-4 px-4 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-ink-800/50">
               <div className="w-14 shrink-0 rounded-xl py-1.5 text-center text-white" style={{ background: e.color || catOf('pruefung').color }}>
                 <p className="text-lg font-semibold leading-none">{e.date.slice(8)}</p>
                 <p className="text-[11px] opacity-90">{e.date.slice(5, 7)}.{e.date.slice(2, 4)}</p>
@@ -66,7 +66,7 @@ export default function Exams() {
                 {e.description && <Clamp text={e.description} className="muted mt-0.5 block text-xs" />}
                 {e.author && <p className="muted mt-0.5 text-xs">Eingetragen von {e.author}</p>}
               </div>
-              <span className={`chip ${dd < 0 ? 'bg-slate-100 text-slate-500 dark:bg-navy-800' : dd <= 7 ? 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-200' : 'bg-navy-50 text-navy-700 dark:bg-navy-800 dark:text-navy-200'}`}>
+              <span className={`chip ${dd < 0 ? 'bg-slate-100 text-slate-500 dark:bg-ink-800' : dd <= 7 ? 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-200' : 'bg-brand-50 text-brand-700 dark:bg-ink-800 dark:text-brand-200'}`}>
                 {dd < 0 ? 'vorbei' : dd === 0 ? 'heute' : dd === 1 ? 'morgen' : `in ${dd} Tagen`}
               </span>
             </button>
@@ -75,7 +75,7 @@ export default function Exams() {
       </div>
 
       <div className="card mt-6 flex gap-3 p-5 text-sm">
-        <Info size={18} className="mt-0.5 shrink-0 text-navy-500" />
+        <Info size={18} className="mt-0.5 shrink-0 text-brand-500" />
         <div className="space-y-1.5">
           <p className="font-medium">Hinweise aus dem Prüfungsplan</p>
           <p className="muted">Prüfungen finden wenn möglich in den Lektionen gemäss Stundenplan statt; die Dauer geben die Lehrpersonen bekannt. Mit * markierte Prüfungen sind kombinierte Prüfungen über mehrere Lernbereiche. Voci-Tests kommunizieren die Lehrpersonen direkt.</p>

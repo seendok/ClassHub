@@ -23,7 +23,7 @@ export default function Holidays() {
     const days = diffDays(h.start, h.end) + 1
     const dd = diffDays(today, h.start)
     return (
-      <button key={h.id} onClick={() => isAdmin && setEdit(h)} disabled={!isAdmin} className="flex w-full items-center gap-4 px-4 py-3 text-left transition enabled:hover:bg-slate-50 dark:enabled:hover:bg-navy-800/50">
+      <button key={h.id} onClick={() => isAdmin && setEdit(h)} disabled={!isAdmin} className="flex w-full items-center gap-4 px-4 py-3 text-left transition enabled:hover:bg-slate-50 dark:enabled:hover:bg-ink-800/50">
         <span className="h-10 w-1.5 shrink-0 rounded-full" style={{ background: holOf(h.type).color }} />
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{h.title}</span>
@@ -63,14 +63,14 @@ export default function Holidays() {
       </div>
 
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0 [&>*]:shrink-0">
-        <button onClick={() => setType('')} className={`chip min-h-[32px] px-3 ${!type ? 'bg-navy-700 text-white' : 'border border-slate-200 dark:border-navy-700'}`}>Alle</button>
-        {HOLIDAY_TYPES.map((t) => <button key={t.id} onClick={() => setType(t.id)} className={`chip min-h-[32px] px-3 ${type === t.id ? 'text-white' : 'border border-slate-200 dark:border-navy-700'}`} style={type === t.id ? { background: t.color } : undefined}>{t.label}</button>)}
+        <button onClick={() => setType('')} className={`chip min-h-[32px] px-3 ${!type ? 'bg-brand-700 text-white' : 'border border-slate-200 dark:border-ink-700'}`}>Alle</button>
+        {HOLIDAY_TYPES.map((t) => <button key={t.id} onClick={() => setType(t.id)} className={`chip min-h-[32px] px-3 ${type === t.id ? 'text-white' : 'border border-slate-200 dark:border-ink-700'}`} style={type === t.id ? { background: t.color } : undefined}>{t.label}</button>)}
       </div>
 
-      <div className="card divide-y divide-slate-100 dark:divide-navy-800">
+      <div className="card divide-y divide-slate-100 dark:divide-ink-800">
         {!list.length && <Empty icon={<Palmtree size={22} />} title="Keine Einträge" />}
         {upcoming.map(row)}
-        {past.length > 0 && <p className="muted bg-slate-50 px-4 py-2 text-xs font-medium dark:bg-navy-950/40">Vergangen</p>}
+        {past.length > 0 && <p className="muted bg-slate-50 px-4 py-2 text-xs font-medium dark:bg-ink-950/40">Vergangen</p>}
         {past.slice().reverse().map(row)}
       </div>
       {!isAdmin && <div className="mt-4"><ReadOnlyNote /></div>}

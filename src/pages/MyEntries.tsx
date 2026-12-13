@@ -31,14 +31,14 @@ export default function MyEntries() {
         <Segmented<'next' | 'past'> value={tab} onChange={setTab} options={[{ id: 'next', label: 'Anstehend' }, { id: 'past', label: 'Vergangen' }]} />
         <Segmented<'all' | 'p' | 'c'> value={vis} onChange={setVis} options={[{ id: 'all', label: 'Alle' }, { id: 'p', label: 'Privat' }, { id: 'c', label: 'Öffentlich' }]} />
       </div>
-      <div className="card divide-y divide-slate-100 dark:divide-navy-800">
+      <div className="card divide-y divide-slate-100 dark:divide-ink-800">
         {list.length === 0 && <Empty icon={<NotebookPen size={22} />} title={tab === 'next' ? 'Noch nichts geplant' : 'Keine vergangenen Einträge'}
           text="Trag z. B. deine Englisch-Präsentation ein – privat für dich oder öffentlich für die ganze Klasse. Sie erscheint dann im Kalender und auf dem Dashboard."
           action={tab === 'next' && <button className="btn-primary" onClick={newEntry}><Plus size={16} />Ersten Eintrag erstellen</button>} />}
         {list.map((e) => {
           const dd = diffDays(today, e.date)
           return (
-            <button key={e.id} onClick={() => setEdit(e)} className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition sm:gap-4 hover:bg-slate-50 dark:hover:bg-navy-800/50">
+            <button key={e.id} onClick={() => setEdit(e)} className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition sm:gap-4 hover:bg-slate-50 dark:hover:bg-ink-800/50">
               <span className="mt-0.5 h-10 w-1.5 shrink-0 rounded-full" style={{ background: e.color || catOf(e.category).color }} />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{e.title}</span>
@@ -46,7 +46,7 @@ export default function MyEntries() {
                 {e.description && <Clamp text={e.description} className="muted mt-0.5 block text-xs" />}
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
-                <span className={`chip ${e.private ? 'bg-slate-100 text-slate-600 dark:bg-navy-800 dark:text-slate-300' : 'bg-navy-100 text-navy-700 dark:bg-navy-700 dark:text-navy-100'}`}>
+                <span className={`chip ${e.private ? 'bg-slate-100 text-slate-600 dark:bg-ink-800 dark:text-slate-300' : 'bg-brand-100 text-brand-700 dark:bg-ink-700 dark:text-brand-100'}`}>
                   {e.private ? <><Lock size={11} />Privat</> : <><Users size={11} />Klasse</>}
                 </span>
                 {dd >= 0 && <span className="muted text-xs">{dd === 0 ? 'heute' : dd === 1 ? 'morgen' : `in ${dd} T.`}</span>}

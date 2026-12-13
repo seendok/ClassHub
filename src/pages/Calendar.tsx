@@ -84,13 +84,13 @@ export default function CalendarPage() {
       </div>
 
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&>*]:shrink-0" aria-label="Filter">
-        <button onClick={() => setHidden(new Set())} className="chip min-h-[32px] border border-slate-200 px-3 dark:border-navy-700">Alle</button>
+        <button onClick={() => setHidden(new Set())} className="chip min-h-[32px] border border-slate-200 px-3 dark:border-ink-700">Alle</button>
         {CATEGORIES.map((c) => (
           <button key={c.id} onClick={() => toggle(c.id)} aria-pressed={!hidden.has(c.id)}
-            className={`chip min-h-[32px] border px-3 transition ${hidden.has(c.id) ? 'border-slate-200 text-slate-400 line-through dark:border-navy-800' : 'border-transparent text-white'}`}
+            className={`chip min-h-[32px] border px-3 transition ${hidden.has(c.id) ? 'border-slate-200 text-slate-400 line-through dark:border-ink-800' : 'border-transparent text-white'}`}
             style={hidden.has(c.id) ? undefined : { background: c.color }}>{c.label}</button>
         ))}
-        <button onClick={() => setHidden(new Set(CATEGORIES.map((c) => c.id).filter((c) => c !== 'pruefung')))} className="chip min-h-[32px] border border-slate-200 px-3 dark:border-navy-700">Nur Prüfungen</button>
+        <button onClick={() => setHidden(new Set(CATEGORIES.map((c) => c.id).filter((c) => c !== 'pruefung')))} className="chip min-h-[32px] border border-slate-200 px-3 dark:border-ink-700">Nur Prüfungen</button>
         {view !== 'month' && <label className="flex items-center gap-2 whitespace-nowrap text-sm md:ml-auto"><input type="checkbox" className="h-4 w-4" checked={showLessons} onChange={(e) => setShowLessons(e.target.checked)} />Stundenplan einblenden</label>}
       </div>
 
@@ -143,20 +143,20 @@ export function TimeGrid({ days, occ, today, onOpen, onSlot }: { days: string[];
     <div className="card overflow-hidden">
       <div className="overflow-x-auto">
         <div style={{ minWidth: days.length > 1 ? 760 : undefined }}>
-          <div className="grid border-b border-slate-200 dark:border-navy-800" style={{ gridTemplateColumns: cols }}>
+          <div className="grid border-b border-slate-200 dark:border-ink-800" style={{ gridTemplateColumns: cols }}>
             <div className="muted p-2 text-[11px]">KW {isoWeek(days[0])}</div>
             {days.map((d) => (
-              <div key={d} className={`border-l border-slate-100 p-2 text-center dark:border-navy-800 ${d === today ? 'bg-navy-50 dark:bg-navy-800/60' : ''}`}>
+              <div key={d} className={`border-l border-slate-100 p-2 text-center dark:border-ink-800 ${d === today ? 'bg-brand-50 dark:bg-ink-800/60' : ''}`}>
                 <p className="muted text-xs">{WD_SHORT[(new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7]}</p>
-                <p className={`text-sm font-semibold ${d === today ? 'text-navy-600 dark:text-navy-300' : ''}`}>{fmtShort(d)}</p>
+                <p className={`text-sm font-semibold ${d === today ? 'text-brand-600 dark:text-brand-300' : ''}`}>{fmtShort(d)}</p>
               </div>
             ))}
           </div>
           {/* Ganztägig */}
-          <div className="grid border-b border-slate-200 dark:border-navy-800" style={{ gridTemplateColumns: cols }}>
+          <div className="grid border-b border-slate-200 dark:border-ink-800" style={{ gridTemplateColumns: cols }}>
             <div className="muted p-2 text-[11px]">ganzt.</div>
             {days.map((d) => (
-              <div key={d} className="min-h-[32px] space-y-1 border-l border-slate-100 p-1 dark:border-navy-800">
+              <div key={d} className="min-h-[32px] space-y-1 border-l border-slate-100 p-1 dark:border-ink-800">
                 {onDay(occ, d).filter((o) => !timed(o)).map((o) => (
                   <button key={o.key} onClick={() => onOpen(o)} className="block w-full truncate rounded-md px-1.5 py-0.5 text-left text-xs font-medium text-white" style={{ background: o.color }} title={o.title}>{o.title}</button>
                 ))}
@@ -166,17 +166,17 @@ export function TimeGrid({ days, occ, today, onOpen, onSlot }: { days: string[];
           <div className="grid" style={{ gridTemplateColumns: cols }}>
             <div>{hours.map((h) => <div key={h} className="muted h-[52px] pr-2 pt-0.5 text-right text-[11px] tabular-nums">{String(h).padStart(2, '0')}:00</div>)}</div>
             {days.map((d) => (
-              <div key={d} className={`relative border-l border-slate-100 dark:border-navy-800 ${d === today ? 'bg-navy-50/40 dark:bg-navy-800/30' : ''}`} style={{ height: hours.length * PX }}>
+              <div key={d} className={`relative border-l border-slate-100 dark:border-ink-800 ${d === today ? 'bg-brand-50/40 dark:bg-ink-800/30' : ''}`} style={{ height: hours.length * PX }}>
                 {hours.map((h) => (
                   <button key={h} aria-label={`Neuer Termin ${fmt(d)} ${h}:00`} onClick={() => onSlot?.(d, `${String(h).padStart(2, '0')}:00`)}
-                    className="block h-[52px] w-full border-t border-slate-100 hover:bg-slate-50 dark:border-navy-800/70 dark:hover:bg-navy-800/40" tabIndex={-1} />
+                    className="block h-[52px] w-full border-t border-slate-100 hover:bg-slate-50 dark:border-ink-800/70 dark:hover:bg-ink-800/40" tabIndex={-1} />
                 ))}
                 {layout(onDay(occ, d).filter(timed)).map(({ o, col, cols: n }) => {
                   const s = toMin(o.start), e = toMin(o.end) || s + 45
                   const top = ((s - minH * 60) / 60) * PX, h = Math.max(((e - s) / 60) * PX - 2, 20)
                   return (
                     <button key={o.key} onClick={() => onOpen(o)} title={`${o.title} ${o.start}–${o.end || ''}`}
-                      className={`absolute overflow-hidden rounded-lg border-l-4 px-1.5 py-0.5 text-left text-[11px] leading-tight shadow-sm transition hover:z-10 hover:shadow-md ${o.kind === 'lesson' ? 'bg-white dark:bg-navy-900' : ''}`}
+                      className={`absolute overflow-hidden rounded-lg border-l-4 px-1.5 py-0.5 text-left text-[11px] leading-tight shadow-sm transition hover:z-10 hover:shadow-md ${o.kind === 'lesson' ? 'bg-white dark:bg-ink-900' : ''}`}
                       style={{ top, height: h, left: `calc(${(col / n) * 100}% + 2px)`, width: `calc(${100 / n}% - 4px)`, borderColor: o.color, background: o.kind === 'lesson' ? undefined : o.color + '22' }}>
                       <span className="block truncate font-semibold">{o.private && <Lock size={10} className="mr-0.5 inline align-[-1px]" />}{gridLabel(o.title)}</span>
                       {h > 30 && <span className="muted block truncate">{o.start}{o.end ? '–' + o.end : ''}{o.room ? ' · ' + o.room : ''}</span>}
@@ -199,10 +199,10 @@ function Agenda({ days, occ, today, onOpen }: { days: string[]; occ: Occ[]; toda
         const list = onDay(occ, d).sort((a, b) => toMin(a.start) - toMin(b.start))
         return (
           <div key={d} className="card p-3">
-            <p className={`mb-2 text-sm font-semibold ${d === today ? 'text-navy-600 dark:text-navy-300' : ''}`}>{weekdayName(d)}, {fmt(d)}</p>
+            <p className={`mb-2 text-sm font-semibold ${d === today ? 'text-brand-600 dark:text-brand-300' : ''}`}>{weekdayName(d)}, {fmt(d)}</p>
             {!list.length && <p className="muted text-sm">Keine Einträge</p>}
             {list.map((o) => (
-              <button key={o.key} onClick={() => onOpen(o)} className="flex w-full items-center gap-3 rounded-lg px-1 py-2 text-left hover:bg-slate-50 dark:hover:bg-navy-800">
+              <button key={o.key} onClick={() => onOpen(o)} className="flex w-full items-center gap-3 rounded-lg px-1 py-2 text-left hover:bg-slate-50 dark:hover:bg-ink-800">
                 <Dot color={o.color} />
                 <span className="muted w-24 shrink-0 text-xs tabular-nums">{timed(o) ? `${o.start}${o.end ? '–' + o.end : ''}` : 'ganztägig'}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">{o.title}</span>
@@ -220,21 +220,21 @@ function MonthView({ cur, start, occ, today, onPick, onOpen }: { cur: string; st
   const month = cur.slice(0, 7)
   return (
     <div className="card overflow-hidden">
-      <div className="grid grid-cols-[32px_repeat(7,minmax(0,1fr))] border-b border-slate-200 text-center text-xs font-medium dark:border-navy-800 sm:grid-cols-[44px_repeat(7,minmax(0,1fr))]">
+      <div className="grid grid-cols-[32px_repeat(7,minmax(0,1fr))] border-b border-slate-200 text-center text-xs font-medium dark:border-ink-800 sm:grid-cols-[44px_repeat(7,minmax(0,1fr))]">
         <div className="muted py-2">KW</div>
         {WD_SHORT.map((w) => <div key={w} className="muted py-2">{w}</div>)}
       </div>
       {weeks.map((wk) => (
-        <div key={wk[0]} className="grid grid-cols-[32px_repeat(7,minmax(0,1fr))] border-b border-slate-100 last:border-0 dark:border-navy-800 sm:grid-cols-[44px_repeat(7,minmax(0,1fr))]">
+        <div key={wk[0]} className="grid grid-cols-[32px_repeat(7,minmax(0,1fr))] border-b border-slate-100 last:border-0 dark:border-ink-800 sm:grid-cols-[44px_repeat(7,minmax(0,1fr))]">
           <div className="muted pt-2 text-center text-xs tabular-nums">{isoWeek(wk[0])}</div>
           {wk.map((d) => {
             const list = collapse(onDay(occ, d))
             return (
-              <div key={d} className={`min-h-[84px] border-l border-slate-100 p-1 dark:border-navy-800 sm:min-h-[108px] ${d.slice(0, 7) !== month ? 'bg-slate-50/70 dark:bg-navy-950/40' : ''}`}>
-                <button onClick={() => onPick(d)} className={`mb-1 grid h-7 w-7 place-items-center rounded-full text-xs font-medium ${d === today ? 'bg-navy-700 text-white' : d.slice(0, 7) !== month ? 'text-slate-400' : 'hover:bg-slate-100 dark:hover:bg-navy-800'}`}>{Number(d.slice(8))}</button>
+              <div key={d} className={`min-h-[84px] border-l border-slate-100 p-1 dark:border-ink-800 sm:min-h-[108px] ${d.slice(0, 7) !== month ? 'bg-slate-50/70 dark:bg-ink-950/40' : ''}`}>
+                <button onClick={() => onPick(d)} className={`mb-1 grid h-7 w-7 place-items-center rounded-full text-xs font-medium ${d === today ? 'bg-brand-700 text-white' : d.slice(0, 7) !== month ? 'text-slate-400' : 'hover:bg-slate-100 dark:hover:bg-ink-800'}`}>{Number(d.slice(8))}</button>
                 <div className="space-y-0.5">
                   {list.slice(0, 3).map((o) => (
-                    <button key={o.key} onClick={() => (o.key.endsWith('-grp') ? onPick(d) : onOpen(o))} title={o.title} className="flex w-full items-center gap-1 truncate rounded px-1 text-left text-[11px] hover:bg-slate-100 dark:hover:bg-navy-800">
+                    <button key={o.key} onClick={() => (o.key.endsWith('-grp') ? onPick(d) : onOpen(o))} title={o.title} className="flex w-full items-center gap-1 truncate rounded px-1 text-left text-[11px] hover:bg-slate-100 dark:hover:bg-ink-800">
                       {o.kind === 'holiday' ? <span className="block w-full truncate rounded px-1 text-white" style={{ background: o.color }}>{o.title}</span>
                         : <><Dot color={o.color} /><span className="hidden truncate sm:inline">{o.start ? o.start + ' ' : ''}{o.title}</span></>}
                     </button>

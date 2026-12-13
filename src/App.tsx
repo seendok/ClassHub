@@ -61,10 +61,10 @@ export function AdminSwitch({ compact }: { compact?: boolean }) {
   const toggle = () => { setAdminMode(!adminMode); toast(adminMode ? 'Normale Ansicht' : 'Admin-Ansicht – Änderungen für die ganze Klasse möglich') }
   return (
     <button role="switch" aria-checked={adminMode} onClick={toggle}
-      className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition ${adminMode ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100' : 'bg-slate-100 text-slate-700 dark:bg-navy-800 dark:text-slate-200'}`}>
+      className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition ${adminMode ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100' : 'bg-slate-100 text-slate-700 dark:bg-ink-800 dark:text-slate-200'}`}>
       <ShieldCheck size={18} className="shrink-0" />
       <span className="min-w-0 flex-1">{compact ? 'Admin-Ansicht' : adminMode ? 'Admin-Ansicht aktiv' : 'Admin-Ansicht'}</span>
-      <span className={`relative h-6 w-10 shrink-0 rounded-full transition ${adminMode ? 'bg-amber-500' : 'bg-slate-300 dark:bg-navy-600'}`}>
+      <span className={`relative h-6 w-10 shrink-0 rounded-full transition ${adminMode ? 'bg-amber-500' : 'bg-slate-300 dark:bg-ink-600'}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${adminMode ? 'left-[18px]' : 'left-0.5'}`} />
       </span>
     </button>
@@ -105,14 +105,14 @@ function Shell() {
         const active = r.id === route
         return (
           <a key={r.id} href={'#' + r.id} aria-current={active ? 'page' : undefined}
-            className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${active ? 'bg-navy-700 text-white shadow-sm dark:bg-navy-600' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-800'}`}>
+            className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${active ? 'bg-brand-700 text-white shadow-sm dark:bg-brand-600' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-ink-800'}`}>
             <r.icon size={18} />{r.label}
           </a>
         )
       })}
       <div className="mt-auto space-y-2 pt-4">
         <AdminSwitch />
-        <div className="flex items-center gap-2 rounded-xl bg-slate-100 p-3 text-xs dark:bg-navy-800">
+        <div className="flex items-center gap-2 rounded-xl bg-slate-100 p-3 text-xs dark:bg-ink-800">
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{me?.full_name}</p>
             <p className="muted mt-0.5">{isAdmin ? 'Administrator' : realAdmin ? 'Normale Ansicht' : 'Schüler/in'}</p>
@@ -125,17 +125,17 @@ function Shell() {
 
   return (
     <div className="min-h-screen md:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 bg-white dark:border-navy-800 dark:bg-navy-900 md:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 bg-white dark:border-ink-800 dark:bg-ink-900 md:block">{sidebar}</aside>
 
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-navy-800 dark:bg-navy-950/85">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-ink-800 dark:bg-ink-950/85">
         <div className="flex items-center gap-2 px-4 py-2.5 md:px-8">
           <div className="flex min-w-0 items-center gap-2 md:hidden">
             <Logo className="h-8 w-8" />
             <p className="truncate font-semibold">{label}</p>
           </div>
           <button onClick={() => setSearch(true)} aria-label="Suchen"
-            className="ml-auto grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-navy-800 md:ml-0 md:flex md:h-auto md:min-h-[40px] md:w-auto md:max-w-md md:flex-1 md:items-center md:gap-2 md:border md:border-slate-200 md:bg-slate-50 md:px-3 md:text-left md:text-sm md:text-slate-400 md:dark:border-navy-800 md:dark:bg-navy-900">
-            <Search size={18} className="md:h-4 md:w-4" /><span className="hidden flex-1 md:inline">Termine und Prüfungen suchen …</span><kbd className="hidden rounded border border-slate-200 px-1.5 text-[11px] dark:border-navy-700 lg:inline">Ctrl K</kbd>
+            className="ml-auto grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-ink-800 md:ml-0 md:flex md:h-auto md:min-h-[40px] md:w-auto md:max-w-md md:flex-1 md:items-center md:gap-2 md:border md:border-slate-200 md:bg-slate-50 md:px-3 md:text-left md:text-sm md:text-slate-400 md:dark:border-ink-800 md:dark:bg-ink-900">
+            <Search size={18} className="md:h-4 md:w-4" /><span className="hidden flex-1 md:inline">Termine und Prüfungen suchen …</span><kbd className="hidden rounded border border-slate-200 px-1.5 text-[11px] dark:border-ink-700 lg:inline">Ctrl K</kbd>
           </button>
           <p className="muted ml-auto hidden text-sm sm:block">{fmt(today)} · KW {isoWeek(today)}</p>
         </div>
@@ -155,22 +155,22 @@ function Shell() {
       <main key={route} className="animate-fade mx-auto max-w-[1280px] px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-5 md:px-8 md:py-8"><Page /></main>
 
       {/* Handy: Leiste unten */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-navy-800 dark:bg-navy-900/95 md:hidden" aria-label="Navigation">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-ink-800 dark:bg-ink-900/95 md:hidden" aria-label="Navigation">
         <div className="grid grid-cols-5">
           {MOBILE_TABS.map((id) => {
             const r = ROUTES.find((x) => x.id === id)!
             const active = route === id
             return (
               <a key={id} href={'#' + id} aria-current={active ? 'page' : undefined}
-                className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${active ? 'text-navy-700 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
-                <span className={`grid h-8 w-12 place-items-center rounded-full transition ${active ? 'bg-navy-100 dark:bg-navy-700' : ''}`}><r.icon size={20} /></span>
+                className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${active ? 'text-brand-700 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
+                <span className={`grid h-8 w-12 place-items-center rounded-full transition ${active ? 'bg-brand-100 dark:bg-ink-700' : ''}`}><r.icon size={20} /></span>
                 {id === 'eintraege' ? 'Einträge' : id === 'dashboard' ? 'Start' : r.label}
               </a>
             )
           })}
           <button onClick={() => setMore(true)} aria-expanded={more}
-            className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${!MOBILE_TABS.includes(route) ? 'text-navy-700 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
-            <span className={`grid h-8 w-12 place-items-center rounded-full ${!MOBILE_TABS.includes(route) ? 'bg-navy-100 dark:bg-navy-700' : ''}`}><Menu size={20} /></span>Mehr
+            className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${!MOBILE_TABS.includes(route) ? 'text-brand-700 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
+            <span className={`grid h-8 w-12 place-items-center rounded-full ${!MOBILE_TABS.includes(route) ? 'bg-brand-100 dark:bg-ink-700' : ''}`}><Menu size={20} /></span>Mehr
           </button>
         </div>
       </nav>
@@ -178,16 +178,16 @@ function Shell() {
       {/* Handy: «Mehr»-Blatt */}
       {more && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Mehr">
-          <div className="absolute inset-0 bg-navy-950/50" onClick={() => setMore(false)} />
-          <div className="animate-fade absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-2xl dark:bg-navy-900">
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-navy-700" />
+          <div className="absolute inset-0 bg-ink-950/50" onClick={() => setMore(false)} />
+          <div className="animate-fade absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-2xl dark:bg-ink-900">
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-ink-700" />
             <div className="mb-3 flex items-center justify-between">
               <div><p className="font-semibold">{me?.full_name}</p><p className="muted text-xs">{isAdmin ? 'Administrator' : realAdmin ? 'Normale Ansicht' : 'Schüler/in'}</p></div>
               <button className="btn-ghost !px-2" onClick={() => setMore(false)} aria-label="Schliessen"><X size={20} /></button>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {ROUTES.filter((r) => !MOBILE_TABS.includes(r.id)).map((r) => (
-                <a key={r.id} href={'#' + r.id} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl text-xs font-medium ${route === r.id ? 'bg-navy-700 text-white' : 'bg-slate-100 dark:bg-navy-800'}`}>
+                <a key={r.id} href={'#' + r.id} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl text-xs font-medium ${route === r.id ? 'bg-brand-700 text-white' : 'bg-slate-100 dark:bg-ink-800'}`}>
                   <r.icon size={22} />{r.label}
                 </a>
               ))}
@@ -218,10 +218,10 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose(): void }) {
   return (
     <Modal open={open} onClose={onClose} title="Suche">
       <input className="input" placeholder="Titel, Fach, Raum, Lehrperson, Datum …" value={q} onChange={(e) => setQ(e.target.value)} />
-      <ul className="mt-3 divide-y divide-slate-100 dark:divide-navy-800">
+      <ul className="mt-3 divide-y divide-slate-100 dark:divide-ink-800">
         {hits.map((h) => (
           <li key={h.key}>
-            <button className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-navy-800" onClick={() => { go(h.route, h.date); onClose() }}>
+            <button className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-ink-800" onClick={() => { go(h.route, h.date); onClose() }}>
               <Dot color={h.color} /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{h.title}</span><span className="muted block text-xs">{h.meta}</span></span>
             </button>
           </li>

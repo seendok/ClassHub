@@ -27,7 +27,7 @@ export default function Timetable() {
   const open = (o: Occ) => setEdit({ l: o.ref as Lesson, d: o.date })
   const card = (o: Occ) => (
     <button key={o.key} onClick={() => open(o)}
-      className={`w-full rounded-xl border-l-4 bg-white p-2.5 text-left shadow-sm transition hover:shadow-md dark:bg-navy-900 ${o.cancelled ? 'opacity-50' : ''}`} style={{ borderColor: o.color }}>
+      className={`w-full rounded-xl border-l-4 bg-white p-2.5 text-left shadow-sm transition hover:shadow-md dark:bg-ink-900 ${o.cancelled ? 'opacity-50' : ''}`} style={{ borderColor: o.color }}>
       <p className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">{o.start}–{o.end}</p>
       <p className={`mt-0.5 text-sm font-semibold ${o.cancelled ? 'line-through' : ''}`}>{o.title}</p>
       <p className="muted text-xs">{[o.room && `Zi. ${o.room}`, o.teacher].filter(Boolean).join(' · ')}</p>
@@ -61,7 +61,7 @@ export default function Timetable() {
         <div className="md:hidden">
           <div className="mb-3 flex gap-1 overflow-x-auto">
             {days.map((d, i) => (
-              <button key={d} onClick={() => setMDay(i + 1)} className={`min-h-[44px] flex-1 rounded-xl px-3 text-sm font-medium ${mDay === i + 1 ? 'bg-navy-700 text-white' : 'bg-white dark:bg-navy-900'}`}>
+              <button key={d} onClick={() => setMDay(i + 1)} className={`min-h-[44px] flex-1 rounded-xl px-3 text-sm font-medium ${mDay === i + 1 ? 'bg-brand-700 text-white' : 'bg-white dark:bg-ink-900'}`}>
                 {WD_LONG[i].slice(0, 2)}<span className="block text-[11px] opacity-70">{fmtShort(d)}</span>
               </button>
             ))}
@@ -75,13 +75,13 @@ export default function Timetable() {
 
       {lessons.length > 0 && (
         <div className="card mt-6 overflow-hidden">
-          <h2 className="border-b border-slate-100 px-4 py-3 font-semibold dark:border-navy-800">Alle Lektionen</h2>
+          <h2 className="border-b border-slate-100 px-4 py-3 font-semibold dark:border-ink-800">Alle Lektionen</h2>
           <div className="scroll">
             <table className="stack w-full">
               <thead><tr><th className="th">Tag</th><th className="th">Zeit</th><th className="th">Fach / HKB</th><th className="th">Lehrperson</th><th className="th">Zimmer</th><th className="th">Gültigkeit</th></tr></thead>
               <tbody>
                 {[...weekly, ...singles].map((l) => (
-                  <tr key={l.id} className="cursor-pointer hover:bg-slate-50 dark:hover:bg-navy-800/50" onClick={() => setEdit({ l })}>
+                  <tr key={l.id} className="cursor-pointer hover:bg-slate-50 dark:hover:bg-ink-800/50" onClick={() => setEdit({ l })}>
                     <td className="td" data-l="Tag">{l.kind === 'single' ? `${fmt(l.date)} (Sonder)` : WD_LONG[l.weekday - 1]}</td>
                     <td className="td tabular-nums" data-l="Zeit">{l.start}–{l.end}</td>
                     <td className="td font-medium" data-l="Fach / HKB"><span className="mr-2 inline-block h-2.5 w-2.5 rounded-full" style={{ background: l.color }} />{l.subject}</td>
@@ -104,14 +104,14 @@ export default function Timetable() {
 function DayCol({ d, list, card, holidays, today, head }: { d: string; list: Occ[]; card(o: Occ): React.ReactNode; holidays: ReturnType<typeof useData>['holidays']; today: string; head?: boolean }) {
   const free = freeDay(holidays, d)
   return (
-    <div className={`rounded-2xl p-2 ${d === today ? 'bg-navy-50 dark:bg-navy-800/50' : 'bg-slate-100/70 dark:bg-navy-900/50'}`}>
+    <div className={`rounded-2xl p-2 ${d === today ? 'bg-brand-50 dark:bg-ink-800/50' : 'bg-slate-100/70 dark:bg-ink-900/50'}`}>
       {head && <p className="px-1 pb-2 text-sm font-semibold">{WD_LONG[isoWeekday(d) - 1]} <span className="muted font-normal">{fmtShort(d)}</span></p>}
       {free && <p className="mb-2 rounded-xl bg-amber-100 px-2.5 py-2 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">{free.title}</p>}
       <div className="space-y-2">
         {[...list.map((o) => ({ t: toMin(o.start), o })), ...daySchedule(list, isoWeekday(d)).filter((x) => x.kind !== 'lesson').map((p) => ({ t: toMin(p.start) + 0.5, p }))]
           .sort((a, b) => a.t - b.t)
           .map((x) => 'o' in x ? card(x.o) : (
-            <div key={'p' + x.p.start} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-dashed border-slate-300 px-2.5 py-1 text-[11px] text-slate-500 dark:border-navy-700 dark:text-slate-400">
+            <div key={'p' + x.p.start} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-dashed border-slate-300 px-2.5 py-1 text-[11px] text-slate-500 dark:border-ink-700 dark:text-slate-400">
               <span className="flex items-center gap-1.5 whitespace-nowrap font-medium">{x.p.kind === 'mittag' ? <Utensils size={12} /> : <Coffee size={12} />}{x.p.title} · {durationMin(x.p)}′</span>
               <span className="ml-auto whitespace-nowrap tabular-nums">{x.p.start}–{x.p.end}</span>
             </div>

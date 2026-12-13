@@ -53,7 +53,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-4 right-4 z-[80] flex flex-col items-center gap-2 md:bottom-4 md:left-auto md:items-end" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className={`animate-fade rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${t.kind === 'err' ? 'bg-red-600' : 'bg-navy-800 dark:bg-navy-600'}`}>{t.msg}</div>
+          <div key={t.id} className={`animate-fade rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${t.kind === 'err' ? 'bg-red-600' : 'bg-ink-800 ring-1 ring-white/10 dark:bg-ink-700'}`}>{t.msg}</div>
         ))}
       </div>
     </StoreCtx.Provider>

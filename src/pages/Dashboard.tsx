@@ -51,7 +51,7 @@ export default function Dashboard() {
         <div className="card flex flex-col justify-between p-6">
           <div>
             <p className="muted text-sm">{fmtLong(today)} · KW {isoWeek(today)}</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{greet}, {firstName}</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{greet}, {firstName}!</h1>
             <p className="muted mt-2 max-w-lg">
               {free ? `Heute ist unterrichtsfrei: ${free.title}.` : todayLessons.length ? `Heute stehen ${todayLessons.length} Lektionen auf dem Plan.` : 'Für heute sind keine Lektionen eingetragen.'}
               {exams.length ? ` ${exams.length} Prüfungen stehen noch an.` : ''}
@@ -65,30 +65,30 @@ export default function Dashboard() {
               { r: 'absenzen', l: 'Absenzen', i: UserX },
               { r: 'noten', l: 'Notenrechner', i: GraduationCap },
             ].map((q) => (
-              <a key={q.r} href={'#' + q.r} className="flex min-h-[64px] flex-col justify-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium transition hover:border-navy-300 hover:bg-navy-50 dark:border-navy-800 dark:hover:bg-navy-800">
-                <q.i size={18} className="text-navy-600 dark:text-navy-300" />{q.l}
+              <a key={q.r} href={'#' + q.r} className="flex min-h-[64px] flex-col justify-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium transition hover:border-brand-300 hover:bg-brand-50 dark:border-ink-800 dark:hover:bg-ink-800">
+                <q.i size={18} className="text-brand-600 dark:text-brand-300" />{q.l}
               </a>
             ))}
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl bg-navy-800 p-6 text-white shadow-sm dark:bg-navy-700">
+        <div className="relative overflow-hidden rounded-2xl bg-ink-800 p-6 text-white shadow-sm dark:bg-brand-700">
           <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/5" />
-          <p className="text-sm text-navy-200">Nächste Prüfung</p>
+          <p className="text-sm text-brand-200">Nächste Prüfung</p>
           {next && cd ? (
             <>
               <p className="mt-1 text-xl font-semibold">{next.title}</p>
-              <p className="text-sm text-navy-200">{weekdayName(next.date)}, {fmt(next.date)}{next.start ? ` · ${next.start} Uhr` : ' · gemäss Stundenplan'}{next.subject ? ` · ${next.subject}` : ''}</p>
+              <p className="text-sm text-brand-200">{weekdayName(next.date)}, {fmt(next.date)}{next.start ? ` · ${next.start} Uhr` : ' · gemäss Stundenplan'}{next.subject ? ` · ${next.subject}` : ''}</p>
               <div className="mt-5 flex gap-3">
                 {[[cd.days, 'Tage'], [cd.hours, 'Std.'], [cd.minutes, 'Min.']].map(([v, l]) => (
                   <div key={l as string} className="min-w-[72px] rounded-xl bg-white/10 px-3 py-2 text-center">
-                    <p className="text-3xl font-semibold tabular-nums">{v}</p><p className="text-xs text-navy-200">{l}</p>
+                    <p className="text-3xl font-semibold tabular-nums">{v}</p><p className="text-xs text-brand-200">{l}</p>
                   </div>
                 ))}
               </div>
               <button className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-white/90 hover:text-white" onClick={() => go('pruefungen')}>Alle Prüfungen <ChevronRight size={16} /></button>
             </>
-          ) : <p className="mt-3 text-navy-200">Keine anstehenden Prüfungen eingetragen.</p>}
+          ) : <p className="mt-3 text-brand-200">Keine anstehenden Prüfungen eingetragen.</p>}
         </div>
       </section>
 
@@ -169,7 +169,7 @@ function WeekStrip({ today }: { today: string }) {
         const n = lessonsOn(d.lessons, d.holidays, day).length
         return (
           <li key={day} className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm">
-            <span className={`w-[5.5rem] shrink-0 whitespace-nowrap font-medium ${day === today ? 'text-navy-600 dark:text-navy-300' : ''}`}>{weekdayName(day).slice(0, 2)} {fmtShort(day)}</span>
+            <span className={`w-[5.5rem] shrink-0 whitespace-nowrap font-medium ${day === today ? 'text-brand-600 dark:text-brand-300' : ''}`}>{weekdayName(day).slice(0, 2)} {fmtShort(day)}</span>
             <span className="flex min-w-0 flex-1 flex-wrap gap-1">
               {ev.map((e) => <span key={e.id} className="chip max-w-full truncate text-white" style={{ background: e.color || catOf(e.category).color }}>{e.title}</span>)}
               {!ev.length && <span className="muted text-xs">{n ? `${n} ${n === 1 ? 'Lektion' : 'Lektionen'}` : '–'}</span>}
@@ -186,7 +186,7 @@ function Panel({ title, link, linkLabel, children }: { title: string; link?: str
     <div className="card p-5">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-semibold">{title}</h2>
-        {link && <a href={'#' + link} className="inline-flex items-center text-sm font-medium text-navy-600 hover:underline dark:text-navy-300">{linkLabel}<ChevronRight size={16} /></a>}
+        {link && <a href={'#' + link} className="inline-flex items-center text-sm font-medium text-brand-600 hover:underline dark:text-brand-300">{linkLabel}<ChevronRight size={16} /></a>}
       </div>
       {children}
     </div>
@@ -194,10 +194,10 @@ function Panel({ title, link, linkLabel, children }: { title: string; link?: str
 }
 function Row({ color, title, meta, sub, live, desc, tag, done }: { color: string; title: string; meta: string; sub?: string; live?: boolean; desc?: string; tag?: string; done?: boolean }) {
   return (
-    <li className={`flex items-start gap-3 rounded-xl px-2 py-2 ${live ? 'bg-navy-50 ring-1 ring-navy-200 dark:bg-navy-800 dark:ring-navy-600' : ''} ${done ? 'opacity-45' : ''}`}>
+    <li className={`flex items-start gap-3 rounded-xl px-2 py-2 ${live ? 'bg-brand-50 ring-1 ring-brand-200 dark:bg-ink-800 dark:ring-brand-600' : ''} ${done ? 'opacity-45' : ''}`}>
       <span className="mt-1.5"><Dot color={color} /></span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{title}{live && <span className="chip ml-2 bg-navy-600 text-white">jetzt</span>}{tag && <span className="chip ml-2 bg-slate-100 text-slate-600 dark:bg-navy-800 dark:text-slate-300">{tag}</span>}</p>
+        <p className="truncate text-sm font-medium">{title}{live && <span className="chip ml-2 bg-brand-600 text-white">jetzt</span>}{tag && <span className="chip ml-2 bg-slate-100 text-slate-600 dark:bg-ink-800 dark:text-slate-300">{tag}</span>}</p>
         {sub && <p className="muted flex items-center gap-1 truncate text-xs">{sub.includes('Zi.') && <MapPin size={12} />}{sub}</p>}
         {desc && <Clamp text={desc} className="muted mt-0.5 block text-xs leading-relaxed" />}
       </div>
@@ -206,13 +206,13 @@ function Row({ color, title, meta, sub, live, desc, tag, done }: { color: string
   )
 }
 function Mini({ label, value, color }: { label: string; value: number; color?: string }) {
-  return <div className="rounded-xl bg-slate-50 py-3 dark:bg-navy-800"><p className="text-2xl font-semibold tabular-nums" style={color ? { color } : undefined}>{value}</p><p className="muted text-xs">{label}</p></div>
+  return <div className="rounded-xl bg-slate-50 py-3 dark:bg-ink-800"><p className="text-2xl font-semibold tabular-nums" style={color ? { color } : undefined}>{value}</p><p className="muted text-xs">{label}</p></div>
 }
 
 function PauseRow({ slot, live, done }: { slot: Slot; live: boolean; done: boolean }) {
   const lunch = slot.kind === 'mittag'
   return (
-    <li className={`flex items-center gap-3 rounded-xl border border-dashed px-2 py-1.5 text-xs ${live ? 'border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-100' : 'border-slate-200 text-slate-500 dark:border-navy-700 dark:text-slate-400'} ${done ? 'opacity-45' : ''}`}>
+    <li className={`flex items-center gap-3 rounded-xl border border-dashed px-2 py-1.5 text-xs ${live ? 'border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-100' : 'border-slate-200 text-slate-500 dark:border-ink-700 dark:text-slate-400'} ${done ? 'opacity-45' : ''}`}>
       {lunch ? <Utensils size={14} className="ml-0.5 shrink-0" /> : <Coffee size={14} className="ml-0.5 shrink-0" />}
       <span className="flex-1 font-medium">{slot.title} · {durationMin(slot)} Min.{live && <span className="chip ml-2 bg-amber-400 text-amber-950">jetzt</span>}</span>
       <span className="tabular-nums">{slot.start}–{slot.end}</span>
@@ -225,7 +225,7 @@ function LiveNow({ slots }: { slots: Slot[] }) {
   const now = useNow(1000)
   const st = statusAt(slots, zurichMinutes(now))
   const label = (s: Slot) => s.kind === 'lesson' ? s.title : s.title
-  let main = '', sub = '', progress: number | null = null, tone = 'navy'
+  let main = '', sub = '', progress: number | null = null, tone = 'brand'
   if (st.state === 'before') { main = `Unterricht beginnt um ${st.next.start}`; sub = `in ${fmtMin(st.inMin)} · ${label(st.next)}` }
   else if (st.state === 'now') {
     const isBreak = st.slot.kind !== 'lesson'
@@ -236,7 +236,7 @@ function LiveNow({ slots }: { slots: Slot[] }) {
   } else if (st.state === 'gap') { main = `Frei bis ${st.next.start}`; sub = `danach ${label(st.next)}` }
   else if (st.state === 'done') { main = 'Schluss für heute'; sub = `letzte Lektion bis ${st.last.end}` }
   return (
-    <div className={`mt-5 rounded-2xl p-4 ${tone === 'amber' ? 'bg-amber-50 dark:bg-amber-900/25' : 'bg-slate-50 dark:bg-navy-800/60'}`}>
+    <div className={`mt-5 rounded-2xl p-4 ${tone === 'amber' ? 'bg-amber-50 dark:bg-amber-900/25' : 'bg-slate-50 dark:bg-ink-800/60'}`}>
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <p className="muted text-xs font-medium">{st.state === 'now' ? (st.slot.kind === 'lesson' ? 'Jetzt läuft' : 'Jetzt') : st.state === 'none' ? 'Heute' : 'Als Nächstes'}</p>
@@ -246,8 +246,8 @@ function LiveNow({ slots }: { slots: Slot[] }) {
         <p className="order-first shrink-0 text-3xl font-semibold tabular-nums tracking-tight sm:order-none md:text-4xl" aria-label="Aktuelle Uhrzeit">{clockHMS(now)}</p>
       </div>
       {progress !== null && (
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-navy-700">
-          <div className={`h-full rounded-full ${tone === 'amber' ? 'bg-amber-500' : 'bg-navy-600 dark:bg-navy-300'}`} style={{ width: `${Math.min(100, progress * 100)}%` }} />
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-ink-700">
+          <div className={`h-full rounded-full ${tone === 'amber' ? 'bg-amber-500' : 'bg-brand-600 dark:bg-brand-300'}`} style={{ width: `${Math.min(100, progress * 100)}%` }} />
         </div>
       )}
     </div>

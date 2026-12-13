@@ -78,7 +78,7 @@ export default function Absences() {
               <thead><tr><th className="th">Schüler/in</th><th className="th">Datum</th><th className="th">KW</th><th className="th">Fach / HKB</th><th className="th">Lehrperson</th><th className="th text-right">Lekt.</th><th className="th">Grund</th><th className="th">Status</th><th className="th"></th></tr></thead>
               <tbody>
                 {list.map((a) => (
-                  <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-navy-800/40">
+                  <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-ink-800/40">
                     <td className="td font-medium" data-l="Schüler/in">{a.student}</td>
                     <td className="td tabular-nums" data-l="Datum">{weekdayName(a.date).slice(0, 2)}, {fmt(a.date)}</td>
                     <td className="td tabular-nums" data-l="KW">{isoWeek(a.date)}</td>
@@ -210,7 +210,7 @@ function AbsenceForm({ initial, names, onClose }: { initial: Partial<Absence> | 
             <p className="label">Verpasste Lektionen am {fmt(a.date)}</p>
             <div className="space-y-1.5">
               {day.map((o) => (
-                <label key={o.key} className="flex min-h-[44px] items-center gap-3 rounded-xl border border-slate-200 px-3 dark:border-navy-700">
+                <label key={o.key} className="flex min-h-[44px] items-center gap-3 rounded-xl border border-slate-200 px-3 dark:border-ink-700">
                   <input type="checkbox" className="h-4 w-4" checked={picked.has(o.key)} onChange={() => setPicked((p) => { const n = new Set(p); n.has(o.key) ? n.delete(o.key) : n.add(o.key); return n })} />
                   <span className="muted w-24 text-sm tabular-nums">{o.start}–{o.end}</span><span className="flex-1 text-sm font-medium">{o.title}</span>
                   <span className="muted text-xs">{lessonsFromDuration(o.start!, o.end!)} L.</span>

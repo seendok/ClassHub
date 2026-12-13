@@ -65,9 +65,9 @@ export default function SettingsPage() {
             <p className="muted mb-3 text-sm">{accounts.length} Konten. Neue Konten und vergessene Passwörter: siehe Anleitung (README), Abschnitt «Konten verwalten».</p>
             <ul className="grid gap-1 sm:grid-cols-2">
               {accounts.map((s) => (
-                <li key={s.id} className="flex min-h-[40px] items-center justify-between gap-2 rounded-lg px-2 text-sm hover:bg-slate-50 dark:hover:bg-navy-800/50">
+                <li key={s.id} className="flex min-h-[40px] items-center justify-between gap-2 rounded-lg px-2 text-sm hover:bg-slate-50 dark:hover:bg-ink-800/50">
                   <span className="min-w-0 truncate">{s.full_name} <span className="muted text-xs">({s.username})</span></span>
-                  <span className={`chip shrink-0 ${s.is_admin ? 'bg-navy-700 text-white' : s.must_change_pw ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' : 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200'}`}>
+                  <span className={`chip shrink-0 ${s.is_admin ? 'bg-brand-700 text-white' : s.must_change_pw ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' : 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200'}`}>
                     {s.is_admin ? 'Admin' : s.must_change_pw ? 'noch nie angemeldet' : 'aktiv'}
                   </span>
                 </li>

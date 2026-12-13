@@ -19,11 +19,11 @@ export default function Login() {
     if (res) setErr(res)
   }
   return (
-    <div className="grid min-h-screen place-items-center bg-navy-900 px-4 py-10">
+    <div className="grid min-h-screen place-items-center bg-ink-900 px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3 text-white">
-          <Logo className="h-16 w-16 shadow-lg ring-1 ring-white/10" />
-          <div><p className="text-xl font-semibold">ClassHub</p><p className="text-sm text-navy-200">THS 1c · Benedict-Schule Zürich</p></div>
+          <Logo variant="dark" className="h-20 w-20 shadow-lg ring-1 ring-white/10" />
+          <div><p className="text-xl font-semibold">ClassHub</p><p className="text-sm text-brand-200">THS 1c · Benedict-Schule Zürich</p></div>
         </div>
         <form onSubmit={submit} className="card space-y-4 p-6">
           <h1 className="text-lg font-semibold">Anmelden</h1>
@@ -74,7 +74,7 @@ export function ChangePassword({ forced, onDone }: { forced?: boolean; onDone?()
   )
   if (!forced) return form
   return (
-    <div className="grid min-h-screen place-items-center bg-navy-900 px-4">
+    <div className="grid min-h-screen place-items-center bg-ink-900 px-4">
       <div className="card w-full max-w-sm space-y-3 p-6">
         <p className="flex items-center gap-2 text-lg font-semibold"><Lock size={18} />Eigenes Passwort festlegen</p>
         <p className="muted text-sm">Du meldest dich zum ersten Mal an. Wähle ein eigenes Passwort, damit niemand sonst deine Einträge, Absenzen und Noten sehen kann.</p>

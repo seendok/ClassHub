@@ -80,31 +80,31 @@ export default function Grades() {
       </div>
 
       <section className="mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <div className="rounded-2xl bg-navy-800 p-5 text-white dark:bg-navy-700">
+        <div className="rounded-2xl bg-ink-800 p-5 text-white dark:bg-brand-700">
           <p className="flex items-center gap-2 font-semibold"><Target size={18} />Ziel-Durchschnitt</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <label className="block"><span className="mb-1 block text-xs text-navy-200">Ziel</span>
+            <label className="block"><span className="mb-1 block text-xs text-brand-200">Ziel</span>
               <input type="number" step="0.1" min={1} max={6} value={target} onChange={(e) => setTarget(Number(e.target.value))} onBlur={(e) => validGrade(Number(e.target.value)) && saveTarget(Number(e.target.value))}
                 className="w-full rounded-xl border-0 bg-white/10 px-3 py-2 text-[16px] text-white focus:outline-none focus:ring-2 focus:ring-white/40" /></label>
-            <label className="block"><span className="mb-1 block text-xs text-navy-200">Gewichtung nächste Prüfung</span>
+            <label className="block"><span className="mb-1 block text-xs text-brand-200">Gewichtung nächste Prüfung</span>
               <input type="number" step="0.5" min={0.5} value={nextW} onChange={(e) => setNextW(Number(e.target.value))}
                 className="w-full rounded-xl border-0 bg-white/10 px-3 py-2 text-[16px] text-white focus:outline-none focus:ring-2 focus:ring-white/40" /></label>
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {[4, 4.5, 5, 5.5].map((t) => <button key={t} onClick={() => saveTarget(t)} className={`min-h-[34px] rounded-lg px-3 text-sm font-medium ${target === t ? 'bg-white text-navy-800' : 'bg-white/10 hover:bg-white/20'}`}>{t.toFixed(1)}</button>)}
+            {[4, 4.5, 5, 5.5].map((t) => <button key={t} onClick={() => saveTarget(t)} className={`min-h-[34px] rounded-lg px-3 text-sm font-medium ${target === t ? 'bg-white text-ink-800' : 'bg-white/10 hover:bg-white/20'}`}>{t.toFixed(1)}</button>)}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <label className="block"><span className="mb-1 block text-xs text-navy-200">Bezug</span>
+            <label className="block"><span className="mb-1 block text-xs text-brand-200">Bezug</span>
               <select value={mode} onChange={(e) => setMode(e.target.value as 'hkb' | 'overall')} className="w-full rounded-xl border-0 bg-white/10 px-3 py-2 text-[16px] text-white [&>option]:text-slate-900">
                 <option value="hkb">Durchschnitt im {unit}</option><option value="overall">Gesamtdurchschnitt</option></select></label>
-            <label className="block"><span className="mb-1 block text-xs text-navy-200">Nächste Prüfung in</span>
+            <label className="block"><span className="mb-1 block text-xs text-brand-200">Nächste Prüfung in</span>
               <select value={scope} onChange={(e) => setScope(e.target.value)} className="w-full rounded-xl border-0 bg-white/10 px-3 py-2 text-[16px] text-white [&>option]:text-slate-900">
                 {groups.filter((g) => g.key).map((g) => <option key={g.key} value={g.key}>{g.label}</option>)}</select></label>
           </div>
           <div className="mt-5 rounded-xl bg-white/10 p-4">
-            <p className="text-sm text-navy-200">Benötigte Note</p>
+            <p className="text-sm text-brand-200">Benötigte Note</p>
             <p className="text-4xl font-semibold tabular-nums">{v === 'secured' ? '1.0' : v === 'impossible' ? '> 6.0' : (Math.ceil(req * 100) / 100).toFixed(2)}</p>
-            <p className="mt-1 text-sm text-navy-100">
+            <p className="mt-1 text-sm text-brand-100">
               {v === 'impossible' ? `Mit einer Prüfung ist ${target.toFixed(1)} nicht mehr erreichbar (rechnerisch ${req.toFixed(2)}).`
                 : v === 'secured' ? `Ziel ${target.toFixed(1)} ist schon mit der Note 1.0 erreicht.`
                   : `Mit mindestens ${(Math.ceil(req * 100) / 100).toFixed(2)} (Gewicht ${nextW}) in ${groupLabel(scope)} erreichst du ${mode === 'hkb' ? `einen ${unit}-Schnitt` : 'einen Gesamtschnitt'} von ${target.toFixed(1)}.`}
@@ -155,14 +155,14 @@ export default function Grades() {
               {view === 'fach' && TEILBEREICHE[h] && gs.some((g) => g.part) && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {TEILBEREICHE[h].map((t) => { const tg = gs.filter((g) => g.part === t); return tg.length ? (
-                    <span key={t} className="chip bg-slate-100 text-slate-700 dark:bg-navy-800 dark:text-slate-200">{t} <b className="tabular-nums">{f2(weightedAvg(tg))}</b></span>
+                    <span key={t} className="chip bg-slate-100 text-slate-700 dark:bg-ink-800 dark:text-slate-200">{t} <b className="tabular-nums">{f2(weightedAvg(tg))}</b></span>
                   ) : null })}
                 </div>
               )}
-              <ul className="mt-3 flex-1 divide-y divide-slate-100 dark:divide-navy-800">
+              <ul className="mt-3 flex-1 divide-y divide-slate-100 dark:divide-ink-800">
                 {gs.map((g) => (
                   <li key={g.id}>
-                    <button onClick={() => setEdit(g)} className="flex w-full items-center gap-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-navy-800/50">
+                    <button onClick={() => setEdit(g)} className="flex w-full items-center gap-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-ink-800/50">
                       <span className="min-w-0 flex-1"><span className="block truncate text-sm">{g.label}</span><span className="muted block text-xs">{[view === 'hkb' ? [g.subject, g.part].filter(Boolean).join(' – ') : [g.part, g.hkb ? (g.hkb === WPB ? WPB : `HKB ${g.hkb}`) : ''].filter(Boolean).join(' · '), fmt(g.date), (g.weight || 1) !== 1 ? `Gewicht ${g.weight}` : ''].filter(Boolean).join(' · ')}</span></span>
                       <span className="text-base font-semibold tabular-nums" style={{ color: gradeColor(g.grade) }}>{g.grade.toFixed(1)}</span>
                     </button>

@@ -26,14 +26,14 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-navy-950/50 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={`animate-fade flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl dark:bg-navy-900 sm:rounded-2xl ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`}>
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 dark:border-navy-800">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink-950/50 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={`animate-fade flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl dark:bg-ink-900 sm:rounded-2xl ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`}>
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 dark:border-ink-800">
           <h2 className="text-base font-semibold">{title}</h2>
           <button className="btn-ghost !min-h-[36px] !px-2" onClick={onClose} aria-label="Schliessen"><X size={18} /></button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 dark:border-navy-800 sm:pb-3">{footer}</div>}
+        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 dark:border-ink-800 sm:pb-3">{footer}</div>}
       </div>
     </div>
   )
@@ -46,7 +46,7 @@ export function Field({ label, children, className = '' }: { label: string; chil
 export function Empty({ icon, title, text, action }: { icon: ReactNode; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-4 py-10 text-center">
-      <div className="mb-3 rounded-2xl bg-slate-100 p-3 text-slate-400 dark:bg-navy-800 dark:text-slate-500">{icon}</div>
+      <div className="mb-3 rounded-2xl bg-slate-100 p-3 text-slate-400 dark:bg-ink-800 dark:text-slate-500">{icon}</div>
       <p className="font-medium">{title}</p>
       {text && <p className="muted mt-1 max-w-sm text-sm">{text}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -66,10 +66,10 @@ export function Stat({ label, value, hint, accent }: { label: string; value: Rea
 
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange(v: T): void; options: { id: NoInfer<T>; label: string }[] }) {
   return (
-    <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-navy-800" role="tablist">
+    <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-ink-800" role="tablist">
       {options.map((o) => (
         <button key={o.id} type="button" role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)}
-          className={`min-h-[34px] rounded-lg px-3 text-sm font-medium transition ${value === o.id ? 'bg-white text-navy-800 shadow-sm dark:bg-navy-600 dark:text-white' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'}`}>
+          className={`min-h-[34px] rounded-lg px-3 text-sm font-medium transition ${value === o.id ? 'bg-white text-brand-700 shadow-sm dark:bg-ink-600 dark:text-white' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'}`}>
           {o.label}
         </button>
       ))}
@@ -108,11 +108,18 @@ export function ExportButtons({ filename, sheets, ics }: { filename: string; she
 }
 
 export function ReadOnlyNote({ text = 'Nur Administratoren können hier Änderungen vornehmen.' }: { text?: string }) {
-  return <p className="muted rounded-xl bg-slate-100 px-3 py-2 text-xs dark:bg-navy-800">{text}</p>
+  return <p className="muted rounded-xl bg-slate-100 px-3 py-2 text-xs dark:bg-ink-800">{text}</p>
 }
 
-export function Logo({ className = 'h-10 w-10' }: { className?: string }) {
-  return <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ClassHub" className={`shrink-0 rounded-[22%] ${className}`} draggable={false} />
+/** Rotes Logo im hellen Modus, dunkles Logo im Dark Mode (`variant="dark"` erzwingt das dunkle) */
+export function Logo({ className = 'h-10 w-10', variant }: { className?: string; variant?: 'dark' }) {
+  const base = import.meta.env.BASE_URL
+  const cls = `shrink-0 rounded-[22%] ${className}`
+  if (variant === 'dark') return <img src={`${base}logo-dark-lg.png`} alt="ClassHub" className={cls} draggable={false} />
+  return <>
+    <img src={`${base}logo.png`} alt="ClassHub" className={`${cls} dark:hidden`} draggable={false} />
+    <img src={`${base}logo-dark.png`} alt="ClassHub" className={`${cls} hidden dark:block`} draggable={false} />
+  </>
 }
 
 /** Text auf `words` Wörter kürzen, mit klickbarem «mehr» / «weniger» */
@@ -127,7 +134,7 @@ export function Clamp({ text, words = 10, className = '' }: { text?: string; wor
     <span className={className}>
       {open ? t : parts.slice(0, words).join(' ') + ' …'}{' '}
       <span role="button" tabIndex={0} aria-expanded={open} onClick={toggle} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && toggle(e)}
-        className="cursor-pointer whitespace-nowrap font-medium text-navy-600 hover:underline dark:text-navy-300">{open ? 'weniger' : 'mehr'}</span>
+        className="cursor-pointer whitespace-nowrap font-medium text-brand-600 hover:underline dark:text-brand-300">{open ? 'weniger' : 'mehr'}</span>
     </span>
   )
 }

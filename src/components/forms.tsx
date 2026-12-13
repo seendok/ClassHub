@@ -13,7 +13,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange(c: st
     <div className="flex flex-wrap items-center gap-2">
       {SWATCHES.map((c) => (
         <button key={c} type="button" aria-label={`Farbe ${c}`} onClick={() => onChange(c)}
-          className={`h-8 w-8 rounded-full ring-offset-2 ring-offset-white transition dark:ring-offset-navy-900 ${value === c ? 'ring-2 ring-navy-500' : ''}`} style={{ background: c }} />
+          className={`h-8 w-8 rounded-full ring-offset-2 ring-offset-white transition dark:ring-offset-ink-900 ${value === c ? 'ring-2 ring-brand-500' : ''}`} style={{ background: c }} />
       ))}
       <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent" aria-label="Eigene Farbe" />
     </div>
