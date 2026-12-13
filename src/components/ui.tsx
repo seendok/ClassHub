@@ -5,12 +5,12 @@ import { toXlsx, type Row } from '../lib/export'
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
       <div>
         <h1 className="h1">{title}</h1>
         {subtitle && <p className="muted mt-1 text-sm">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto [&>.btn-primary]:max-sm:flex-1">{actions}</div>}
     </div>
   )
 }
@@ -33,7 +33,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
           <button className="btn-ghost !min-h-[36px] !px-2" onClick={onClose} aria-label="Schliessen"><X size={18} /></button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 px-5 py-3 dark:border-navy-800">{footer}</div>}
+        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 dark:border-navy-800 sm:pb-3">{footer}</div>}
       </div>
     </div>
   )

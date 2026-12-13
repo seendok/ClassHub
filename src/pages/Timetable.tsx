@@ -11,9 +11,11 @@ export default function Timetable() {
   const { lessons, holidays } = useData()
   const { isAdmin } = useStore()
   const today = todayISO()
-  const [ws, setWs] = useState(startOfWeek(today))
+  // Am Wochenende gleich die kommende Woche zeigen
+  const weekend = isoWeekday(today) > 5
+  const [ws, setWs] = useState(weekend ? addDays(startOfWeek(today), 7) : startOfWeek(today))
   const [edit, setEdit] = useState<{ l: Omit<Lesson, 'id'> & { id?: string }; d?: string } | null>(null)
-  const [mDay, setMDay] = useState(Math.min(Math.max(isoWeekday(today), 1), 5))
+  const [mDay, setMDay] = useState(weekend ? 1 : isoWeekday(today))
 
   const hasSat = lessons.some((l) => (l.kind === 'weekly' ? l.weekday === 6 : l.date && isoWeekday(l.date) === 6))
   const days = Array.from({ length: hasSat ? 6 : 5 }, (_, i) => addDays(ws, i))
@@ -44,7 +46,7 @@ export default function Timetable() {
 
       <div className="card mb-4 flex flex-wrap items-center gap-2 p-3">
         <button className="btn-ghost !px-2" onClick={() => setWs(addDays(ws, -7))} aria-label="Vorherige Woche"><ChevronLeft size={18} /></button>
-        <button className="btn-outline" onClick={() => setWs(startOfWeek(today))}>Diese Woche</button>
+        <button className="btn-outline" onClick={() => setWs(weekend ? addDays(startOfWeek(today), 7) : startOfWeek(today))}>{weekend ? 'Nächste Woche' : 'Diese Woche'}</button>
         <button className="btn-ghost !px-2" onClick={() => setWs(addDays(ws, 7))} aria-label="Nächste Woche"><ChevronRight size={18} /></button>
         <p className="font-semibold">KW {isoWeek(ws)} · {fmtShort(ws)} – {fmt(addDays(ws, 4))}</p>
       </div>

@@ -62,7 +62,7 @@ export default function Holidays() {
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0 [&>*]:shrink-0">
         <button onClick={() => setType('')} className={`chip min-h-[32px] px-3 ${!type ? 'bg-navy-700 text-white' : 'border border-slate-200 dark:border-navy-700'}`}>Alle</button>
         {HOLIDAY_TYPES.map((t) => <button key={t.id} onClick={() => setType(t.id)} className={`chip min-h-[32px] px-3 ${type === t.id ? 'text-white' : 'border border-slate-200 dark:border-navy-700'}`} style={type === t.id ? { background: t.color } : undefined}>{t.label}</button>)}
       </div>

@@ -19,7 +19,7 @@ const fillEvent = (e: ClassEvent, priv: boolean): ClassEvent => ({
 })
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const { me, isAdmin, uid } = useStore()
+  const { me, isAdmin, realAdmin, uid } = useStore()
   const ev = useCol<ClassEvent>('events')
   const pe = useCol<ClassEvent>('personal')
   const ho = useCol<Holiday>('holidays')
@@ -27,7 +27,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const ab = useCol<Absence>('absences')
   const gr = useCol<Grade>('grades')
   const [accounts, setAccounts] = useState<AccountProfile[]>([])
-  useEffect(() => { if (isAdmin && uid) backend.listProfiles().then(setAccounts).catch(() => {}) }, [isAdmin, uid])
+  useEffect(() => { if (realAdmin && uid) backend.listProfiles().then(setAccounts).catch(() => {}) }, [realAdmin, uid])
 
   const value = useMemo<Data>(() => ({
     events: [...ev.items.map((e) => fillEvent(e, false)), ...pe.items.map((e) => fillEvent(e, true))]
@@ -35,13 +35,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
     holidays: ho.items.map((h) => ({ ...h, note: h.note ?? '', end: h.end || h.start })).sort((a, b) => a.start.localeCompare(b.start)),
     lessons: le.items.map((l) => ({ ...l, skip: l.skip ?? [] })),
     students: (isAdmin ? accounts : me ? [me] : []).map((p) => ({ id: p.id, name: p.full_name })),
-    absences: [...ab.items].sort((a, b) => b.date.localeCompare(a.date)),
+    // In der normalen Ansicht sieht auch der Admin nur die eigenen Absenzen
+    absences: ab.items.filter((a) => isAdmin || !a.owner || a.owner === uid).sort((a, b) => b.date.localeCompare(a.date)),
     grades: [...gr.items].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
     profile: { me: me?.full_name, ...(me?.settings ?? {}) },
     accounts,
     loading: ev.loading || ho.loading,
     stale: ev.failed || ho.failed,
-  }), [ev.items, pe.items, ho.items, le.items, ab.items, gr.items, me, isAdmin, accounts, ev.loading, ho.loading, ev.failed, ho.failed])
+  }), [ev.items, pe.items, ho.items, le.items, ab.items, gr.items, me, isAdmin, uid, accounts, ev.loading, ho.loading, ev.failed, ho.failed])
   return <DataCtx.Provider value={value}>{children}</DataCtx.Provider>
 }
 

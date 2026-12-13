@@ -6,7 +6,10 @@ interface Ctx {
   status: Status
   uid: string | null
   me: Profile | null
-  isAdmin: boolean
+  isAdmin: boolean // Admin-Rechte UND Admin-Ansicht eingeschaltet
+  realAdmin: boolean // hat Admin-Rechte (unabhängig von der Ansicht)
+  adminMode: boolean
+  setAdminMode(v: boolean): void
   preview: boolean
   toast(msg: string, kind?: 'ok' | 'err'): void
   reloadProfile(): Promise<void>
@@ -19,6 +22,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('loading')
   const [uid, setUid] = useState<string | null>(null)
   const [me, setMe] = useState<Profile | null>(null)
+  const [adminMode, setAdminModeState] = useState(() => { try { return localStorage.getItem('ch-admin-mode') === '1' } catch { return false } })
+  const setAdminMode = useCallback((v: boolean) => { setAdminModeState(v); try { localStorage.setItem('ch-admin-mode', v ? '1' : '0') } catch { /* */ } }, [])
   const [toasts, setToasts] = useState<{ id: number; msg: string; kind: string }[]>([])
 
   const toast = useCallback((msg: string, kind: 'ok' | 'err' = 'ok') => {
@@ -38,14 +43,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => { load(); return backend.onAuthChange(() => { load() }) }, [load])
 
   const value = useMemo<Ctx>(() => ({
-    status, uid, me, isAdmin: !!me?.is_admin, preview: backend.kind === 'preview', toast,
-    reloadProfile: load, signOut: () => backend.signOut(),
-  }), [status, uid, me, toast, load])
+    status, uid, me, realAdmin: !!me?.is_admin, adminMode, setAdminMode,
+    isAdmin: !!me?.is_admin && adminMode, preview: backend.kind === 'preview', toast,
+    reloadProfile: load, signOut: () => { setAdminMode(false); return backend.signOut() },
+  }), [status, uid, me, toast, load, adminMode, setAdminMode])
 
   return (
     <StoreCtx.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-[80] flex flex-col gap-2" aria-live="polite">
+      <div className="pointer-events-none fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-4 right-4 z-[80] flex flex-col items-center gap-2 md:bottom-4 md:left-auto md:items-end" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`animate-fade rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${t.kind === 'err' ? 'bg-red-600' : 'bg-navy-800 dark:bg-navy-600'}`}>{t.msg}</div>
         ))}

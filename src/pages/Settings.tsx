@@ -6,11 +6,11 @@ import { backend } from '../lib/backend'
 import { CATEGORIES } from '../lib/types'
 import { Dot, Field, PageHeader, Segmented } from '../components/ui'
 import { ChangePassword } from './Login'
-import { applyTheme, type Theme } from '../App'
+import { AdminSwitch, applyTheme, type Theme } from '../App'
 
 export default function SettingsPage() {
   const { accounts } = useData()
-  const { uid, me, isAdmin, reloadProfile, signOut, toast } = useStore()
+  const { uid, me, isAdmin, realAdmin, reloadProfile, signOut, toast } = useStore()
   const [theme, setTheme] = useState<Theme>(() => { try { return (localStorage.getItem('ch-theme') as Theme) || 'system' } catch { return 'system' } })
   const [days, setDays] = useState(me?.settings.reminderDays ?? 7)
   useEffect(() => setDays(me?.settings.reminderDays ?? 7), [me?.settings.reminderDays])
@@ -27,7 +27,13 @@ export default function SettingsPage() {
       <div className="space-y-4">
         <section className="card p-5">
           <h2 className="font-semibold">Mein Konto</h2>
-          <p className="mt-1 text-sm">{me?.full_name} · Benutzername <b>{me?.username}</b> · {isAdmin ? 'Administrator' : 'Schüler/in'}</p>
+          <p className="mt-1 text-sm">{me?.full_name} · Benutzername <b>{me?.username}</b> · {realAdmin ? 'Administrator' : 'Schüler/in'}</p>
+          {realAdmin && (
+            <div className="mt-4 max-w-sm">
+              <AdminSwitch />
+              <p className="muted mt-2 text-xs">In der normalen Ansicht siehst du ClassHub wie alle anderen und kannst nichts für die Klasse ändern. Schalte die Admin-Ansicht nur ein, wenn du etwas bearbeiten willst. Nach dem Abmelden startest du wieder in der normalen Ansicht.</p>
+            </div>
+          )}
           <div className="mt-4 grid gap-6 sm:grid-cols-2">
             <div><p className="label">Passwort ändern</p><ChangePassword /></div>
             <Field label="Prüfungs-Erinnerung (Tage vorher)">

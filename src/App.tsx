@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Menu, NotebookPen, Palmtree, Search, Settings as Cog, UserX, X } from 'lucide-react'
+import { CalendarDays, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Menu, NotebookPen, Palmtree, Search, Settings as Cog, ShieldCheck, UserX, X } from 'lucide-react'
 import { useStore } from './lib/store'
 import { useData } from './lib/data'
 import { fmt, isoWeek, todayISO } from './lib/dates'
@@ -54,15 +54,34 @@ export default function App() {
   return <Shell />
 }
 
+/** Umschalter Admin-/normale Ansicht – nur sichtbar für Konten mit Admin-Rechten */
+export function AdminSwitch({ compact }: { compact?: boolean }) {
+  const { realAdmin, adminMode, setAdminMode, toast } = useStore()
+  if (!realAdmin) return null
+  const toggle = () => { setAdminMode(!adminMode); toast(adminMode ? 'Normale Ansicht' : 'Admin-Ansicht – Änderungen für die ganze Klasse möglich') }
+  return (
+    <button role="switch" aria-checked={adminMode} onClick={toggle}
+      className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition ${adminMode ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100' : 'bg-slate-100 text-slate-700 dark:bg-navy-800 dark:text-slate-200'}`}>
+      <ShieldCheck size={18} className="shrink-0" />
+      <span className="min-w-0 flex-1">{compact ? 'Admin-Ansicht' : adminMode ? 'Admin-Ansicht aktiv' : 'Admin-Ansicht'}</span>
+      <span className={`relative h-6 w-10 shrink-0 rounded-full transition ${adminMode ? 'bg-amber-500' : 'bg-slate-300 dark:bg-navy-600'}`}>
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${adminMode ? 'left-[18px]' : 'left-0.5'}`} />
+      </span>
+    </button>
+  )
+}
+
+const MOBILE_TABS: Route[] = ['dashboard', 'kalender', 'eintraege', 'stundenplan']
+
 function Shell() {
   const [route, setRoute] = useState<Route>(readRoute())
-  const [nav, setNav] = useState(false)
+  const [more, setMore] = useState(false)
   const [search, setSearch] = useState(false)
-  const { preview, isAdmin, me, signOut } = useStore()
+  const { preview, isAdmin, adminMode, realAdmin, setAdminMode, me, signOut } = useStore()
   const { stale } = useData()
 
   useEffect(() => {
-    const f = () => { setRoute(readRoute()); setNav(false); window.scrollTo(0, 0) }
+    const f = () => { setRoute(readRoute()); setMore(false); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', f)
     const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearch(true) } }
     window.addEventListener('keydown', k)
@@ -71,9 +90,10 @@ function Shell() {
 
   const today = todayISO()
   const Page = { dashboard: Dashboard, kalender: CalendarPage, eintraege: MyEntries, stundenplan: Timetable, pruefungen: Exams, absenzen: Absences, noten: Grades, ferien: Holidays, einstellungen: SettingsPage }[route]
+  const label = ROUTES.find((r) => r.id === route)!.label
 
   const sidebar = (
-    <nav className="flex h-full flex-col gap-1 p-3" aria-label="Hauptnavigation">
+    <nav className="flex h-full flex-col gap-1 overflow-y-auto p-3" aria-label="Hauptnavigation">
       <div className="mb-4 flex items-center gap-3 px-2 pt-2">
         <div className="grid h-10 w-10 place-items-center rounded-xl bg-navy-700 text-sm font-bold text-white dark:bg-navy-500">1c</div>
         <div className="leading-tight">
@@ -90,12 +110,15 @@ function Shell() {
           </a>
         )
       })}
-      <div className="mt-auto flex items-center gap-2 rounded-xl bg-slate-100 p-3 text-xs dark:bg-navy-800">
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{me?.full_name}</p>
-          <p className="muted mt-0.5">{isAdmin ? 'Administrator' : 'Schüler/in'}</p>
+      <div className="mt-auto space-y-2 pt-4">
+        <AdminSwitch />
+        <div className="flex items-center gap-2 rounded-xl bg-slate-100 p-3 text-xs dark:bg-navy-800">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium">{me?.full_name}</p>
+            <p className="muted mt-0.5">{isAdmin ? 'Administrator' : realAdmin ? 'Normale Ansicht' : 'Schüler/in'}</p>
+          </div>
+          <button className="btn-ghost !min-h-[36px] !px-2" onClick={() => signOut()} aria-label="Abmelden" title="Abmelden"><LogOut size={16} /></button>
         </div>
-        <button className="btn-ghost !min-h-[36px] !px-2" onClick={() => signOut()} aria-label="Abmelden" title="Abmelden"><LogOut size={16} /></button>
       </div>
     </nav>
   )
@@ -103,21 +126,25 @@ function Shell() {
   return (
     <div className="min-h-screen md:pl-64">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 bg-white dark:border-navy-800 dark:bg-navy-900 md:block">{sidebar}</aside>
-      {nav && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-navy-950/50" onClick={() => setNav(false)} />
-          <aside className="animate-fade absolute inset-y-0 left-0 w-72 bg-white shadow-2xl dark:bg-navy-900">
-            <button className="btn-ghost absolute right-2 top-3 !px-2" onClick={() => setNav(false)} aria-label="Menü schliessen"><X size={18} /></button>
-            {sidebar}
-          </aside>
+
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-navy-800 dark:bg-navy-950/85">
+        <div className="flex items-center gap-2 px-4 py-2.5 md:px-8">
+          <div className="flex min-w-0 items-center gap-2 md:hidden">
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-navy-700 text-xs font-bold text-white dark:bg-navy-500">1c</div>
+            <p className="truncate font-semibold">{label}</p>
+          </div>
+          <button onClick={() => setSearch(true)} aria-label="Suchen"
+            className="ml-auto grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-navy-800 md:ml-0 md:flex md:h-auto md:min-h-[40px] md:w-auto md:max-w-md md:flex-1 md:items-center md:gap-2 md:border md:border-slate-200 md:bg-slate-50 md:px-3 md:text-left md:text-sm md:text-slate-400 md:dark:border-navy-800 md:dark:bg-navy-900">
+            <Search size={18} className="md:h-4 md:w-4" /><span className="hidden flex-1 md:inline">Termine und Prüfungen suchen …</span><kbd className="hidden rounded border border-slate-200 px-1.5 text-[11px] dark:border-navy-700 lg:inline">Ctrl K</kbd>
+          </button>
+          <p className="muted ml-auto hidden text-sm sm:block">{fmt(today)} · KW {isoWeek(today)}</p>
         </div>
-      )}
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-slate-200 bg-white/80 px-4 py-2.5 backdrop-blur dark:border-navy-800 dark:bg-navy-950/80 md:px-8">
-        <button className="btn-ghost !px-2 md:hidden" onClick={() => setNav(true)} aria-label="Menü öffnen"><Menu size={20} /></button>
-        <button onClick={() => setSearch(true)} className="flex min-h-[40px] flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-left text-sm text-slate-400 hover:border-slate-300 dark:border-navy-800 dark:bg-navy-900 md:max-w-md">
-          <Search size={16} /><span className="flex-1">Termine und Prüfungen suchen …</span><kbd className="hidden rounded border border-slate-200 px-1.5 text-[11px] dark:border-navy-700 sm:inline">Ctrl K</kbd>
-        </button>
-        <p className="muted ml-auto hidden text-sm sm:block">{fmt(today)} · KW {isoWeek(today)}</p>
+        {adminMode && realAdmin && (
+          <div className="flex items-center justify-between gap-3 bg-amber-400 px-4 py-1.5 text-xs font-semibold text-amber-950 md:px-8">
+            <span>Admin-Ansicht: Änderungen gelten für die ganze Klasse</span>
+            <button className="rounded-md bg-amber-950/10 px-2 py-1 hover:bg-amber-950/20" onClick={() => setAdminMode(false)}>Beenden</button>
+          </div>
+        )}
       </header>
       {(preview || stale) && (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200 md:px-8">
@@ -125,7 +152,51 @@ function Shell() {
             : 'Die Daten können gerade nicht geladen werden – bitte Verbindung prüfen.'}
         </div>
       )}
-      <main key={route} className="animate-fade mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8"><Page /></main>
+      <main key={route} className="animate-fade mx-auto max-w-[1280px] px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-5 md:px-8 md:py-8"><Page /></main>
+
+      {/* Handy: Leiste unten */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-navy-800 dark:bg-navy-900/95 md:hidden" aria-label="Navigation">
+        <div className="grid grid-cols-5">
+          {MOBILE_TABS.map((id) => {
+            const r = ROUTES.find((x) => x.id === id)!
+            const active = route === id
+            return (
+              <a key={id} href={'#' + id} aria-current={active ? 'page' : undefined}
+                className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${active ? 'text-navy-700 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
+                <span className={`grid h-8 w-12 place-items-center rounded-full transition ${active ? 'bg-navy-100 dark:bg-navy-700' : ''}`}><r.icon size={20} /></span>
+                {id === 'eintraege' ? 'Einträge' : id === 'dashboard' ? 'Start' : r.label}
+              </a>
+            )
+          })}
+          <button onClick={() => setMore(true)} aria-expanded={more}
+            className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${!MOBILE_TABS.includes(route) ? 'text-navy-700 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
+            <span className={`grid h-8 w-12 place-items-center rounded-full ${!MOBILE_TABS.includes(route) ? 'bg-navy-100 dark:bg-navy-700' : ''}`}><Menu size={20} /></span>Mehr
+          </button>
+        </div>
+      </nav>
+
+      {/* Handy: «Mehr»-Blatt */}
+      {more && (
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Mehr">
+          <div className="absolute inset-0 bg-navy-950/50" onClick={() => setMore(false)} />
+          <div className="animate-fade absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-2xl dark:bg-navy-900">
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-navy-700" />
+            <div className="mb-3 flex items-center justify-between">
+              <div><p className="font-semibold">{me?.full_name}</p><p className="muted text-xs">{isAdmin ? 'Administrator' : realAdmin ? 'Normale Ansicht' : 'Schüler/in'}</p></div>
+              <button className="btn-ghost !px-2" onClick={() => setMore(false)} aria-label="Schliessen"><X size={20} /></button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {ROUTES.filter((r) => !MOBILE_TABS.includes(r.id)).map((r) => (
+                <a key={r.id} href={'#' + r.id} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl text-xs font-medium ${route === r.id ? 'bg-navy-700 text-white' : 'bg-slate-100 dark:bg-navy-800'}`}>
+                  <r.icon size={22} />{r.label}
+                </a>
+              ))}
+            </div>
+            {realAdmin && <div className="mt-3"><AdminSwitch /></div>}
+            <button className="btn-outline mt-3 w-full" onClick={() => signOut()}><LogOut size={16} />Abmelden</button>
+          </div>
+        </div>
+      )}
       <SearchDialog open={search} onClose={() => setSearch(false)} />
     </div>
   )

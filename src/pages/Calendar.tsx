@@ -33,7 +33,7 @@ export default function CalendarPage() {
   const data = useData()
   const { isAdmin } = useStore()
   const focus = (() => { try { const f = sessionStorage.getItem('ch-focus'); sessionStorage.removeItem('ch-focus'); return f } catch { return null } })()
-  const [view, setView] = useState<View>(() => (matchMedia('(max-width: 640px)').matches ? 'day' : 'week'))
+  const [view, setView] = useState<View>('week') // auf dem Handy als Liste der Woche
   const [cur, setCur] = useState(focus || todayISO())
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [showLessons, setShowLessons] = useState(true)
@@ -72,18 +72,18 @@ export default function CalendarPage() {
           <button className="btn-primary" onClick={() => add(cur)}><Plus size={16} />{isAdmin ? 'Termin' : 'Eigener Eintrag'}</button>
         </>} />
 
-      <div className="card mb-4 flex flex-wrap items-center gap-3 p-3">
+      <div className="card mb-4 flex flex-wrap items-center gap-2 p-3 md:gap-3">
         <div className="flex items-center gap-1">
           <button className="btn-ghost !px-2" onClick={() => step(-1)} aria-label="Zurück"><ChevronLeft size={18} /></button>
           <button className="btn-outline" onClick={() => setCur(today)}>Heute</button>
           <button className="btn-ghost !px-2" onClick={() => step(1)} aria-label="Weiter"><ChevronRight size={18} /></button>
         </div>
-        <p className="min-w-0 flex-1 font-semibold">{title}</p>
-        <input type="date" className="input !w-auto" value={cur} onChange={(e) => e.target.value && setCur(e.target.value)} aria-label="Datum wählen" />
+        <p className="min-w-0 flex-1 text-sm font-semibold md:text-base">{title}</p>
+        <input type="date" className="input !w-auto max-md:hidden" value={cur} onChange={(e) => e.target.value && setCur(e.target.value)} aria-label="Datum wählen" />
         <Segmented<View> value={view} onChange={setView} options={[{ id: 'day', label: 'Tag' }, { id: 'week', label: 'Woche' }, { id: 'month', label: 'Monat' }]} />
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-2" aria-label="Filter">
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&>*]:shrink-0" aria-label="Filter">
         <button onClick={() => setHidden(new Set())} className="chip min-h-[32px] border border-slate-200 px-3 dark:border-navy-700">Alle</button>
         {CATEGORIES.map((c) => (
           <button key={c.id} onClick={() => toggle(c.id)} aria-pressed={!hidden.has(c.id)}
@@ -91,7 +91,7 @@ export default function CalendarPage() {
             style={hidden.has(c.id) ? undefined : { background: c.color }}>{c.label}</button>
         ))}
         <button onClick={() => setHidden(new Set(CATEGORIES.map((c) => c.id).filter((c) => c !== 'pruefung')))} className="chip min-h-[32px] border border-slate-200 px-3 dark:border-navy-700">Nur Prüfungen</button>
-        {view !== 'month' && <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4" checked={showLessons} onChange={(e) => setShowLessons(e.target.checked)} />Stundenplan einblenden</label>}
+        {view !== 'month' && <label className="flex items-center gap-2 whitespace-nowrap text-sm md:ml-auto"><input type="checkbox" className="h-4 w-4" checked={showLessons} onChange={(e) => setShowLessons(e.target.checked)} />Stundenplan einblenden</label>}
       </div>
 
       {view === 'month' && <MonthView cur={cur} start={range[0]} occ={occ} today={today} onPick={(d) => { setCur(d); setView('day') }} onOpen={ed.open} />}
