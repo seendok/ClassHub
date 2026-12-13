@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CATEGORIES, HOLIDAY_TYPES, catOf, type ClassEvent, type Holiday, type Lesson } from '../lib/types'
 import { useStore, useWriter } from '../lib/store'
+import { useData } from '../lib/data'
 import { fmt, isoWeek, isoWeekday, todayISO, toMin, WD_LONG, weekdayName } from '../lib/dates'
 import { DeleteButton, Field, Modal, Segmented } from './ui'
 import { Lock, Users } from 'lucide-react'
@@ -24,7 +25,8 @@ export const blankEvent = (date = todayISO(), category: ClassEvent['category'] =
 })
 
 export function EventForm({ open, onClose, initial }: { open: boolean; onClose(): void; initial: (Omit<ClassEvent, 'id'> & { id?: string }) | null }) {
-  const { isAdmin, realAdmin, uid, me } = useStore()
+  const { isAdmin, uid, me } = useStore()
+  const { accounts } = useData()
   const { save, remove } = useWriter()
   const [f, setF] = useState(initial ?? blankEvent())
   const [allDay, setAllDay] = useState(!initial?.start)
@@ -45,7 +47,8 @@ export function EventForm({ open, onClose, initial }: { open: boolean; onClose()
     const isPriv = mine ? priv : !!f.private
     const { private: wasPriv, owner: _owner, ...rest } = f
     const author = isPriv ? '' : (f.author || (isAdmin ? '' : me?.full_name || '')) // in der Admin-Ansicht: offizieller Klassentermin ohne Namen
-    const data = { ...rest, author, title: f.title.trim(), start: allDay ? '' : f.start, end: allDay ? '' : f.end, endDate: f.endDate && f.endDate !== f.date ? f.endDate : '' }
+    const forWhom = isPriv ? '' : isAdmin ? (f.for || '') : (f.for && f.for === uid ? f.for : '')
+    const data = { ...rest, author, for: forWhom, title: f.title.trim(), start: allDay ? '' : f.start, end: allDay ? '' : f.end, endDate: f.endDate && f.endDate !== f.date ? f.endDate : '' }
     if (f.id && !!wasPriv !== isPriv) { // zwischen «privat» und «Klasse» verschoben
       if (!(await remove(wasPriv ? 'personal' : 'events', f.id, ''))) return
     }
@@ -69,6 +72,15 @@ export function EventForm({ open, onClose, initial }: { open: boolean; onClose()
             </div>
           )}
           {f.author && !f.private && <p className="muted text-xs sm:col-span-2">Eingetragen von {f.author}</p>}
+          {isAdmin && !priv && (
+            <Field label="Sichtbar für" className="sm:col-span-2">
+              <select className="input" value={f.for || ''} onChange={(e) => up({ for: e.target.value })}>
+                <option value="">Ganze Klasse</option>
+                {accounts.map((a) => <option key={a.id} value={a.id}>Nur {a.full_name}</option>)}
+              </select>
+            </Field>
+          )}
+          {!isAdmin && f.for && f.for === uid && <p className="muted flex items-center gap-1.5 text-xs sm:col-span-2"><Lock size={13} />Dieser Termin ist nur für dich sichtbar.</p>}
           <Field label="Titel" className="sm:col-span-2"><input className="input" value={f.title} onChange={(e) => up({ title: e.target.value })} placeholder="z. B. Englisch-Präsentation" /></Field>
           <Field label="Kategorie">
             <select className="input" value={f.category} onChange={(e) => { const c = e.target.value as ClassEvent['category']; up({ category: c, color: catOf(c).color }) }}>

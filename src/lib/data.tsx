@@ -30,7 +30,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (realAdmin && uid) backend.listProfiles().then(setAccounts).catch(() => {}) }, [realAdmin, uid])
 
   const value = useMemo<Data>(() => ({
-    events: [...ev.items.map((e) => fillEvent(e, false)), ...pe.items.map((e) => fillEvent(e, true))]
+    // Persönliche Klassentermine (z. B. Coaching) nur für die betroffene Person – der Admin sieht alle nur in der Admin-Ansicht
+    events: [...ev.items.filter((e) => !e.for || e.for === uid || isAdmin).map((e) => fillEvent(e, false)), ...pe.items.map((e) => fillEvent(e, true))]
       .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))),
     holidays: ho.items.map((h) => ({ ...h, note: h.note ?? '', end: h.end || h.start })).sort((a, b) => a.start.localeCompare(b.start)),
     lessons: le.items.map((l) => ({ ...l, skip: l.skip ?? [] })),

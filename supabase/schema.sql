@@ -61,7 +61,8 @@ begin
 end $$;
 
 -- Termine: alle lesen; alle dürfen öffentliche Einträge erstellen und die eigenen ändern, der Admin alle
-create policy "lesen" on public.events for select to authenticated using (true);
+create policy "lesen" on public.events for select to authenticated
+  using (coalesce(data->>'for', '') = '' or data->>'for' = auth.uid()::text or owner = auth.uid() or public.is_admin());
 create policy "anlegen" on public.events for insert to authenticated with check (owner = auth.uid() or public.is_admin());
 create policy "ändern" on public.events for update to authenticated using (owner = auth.uid() or public.is_admin()) with check (owner = auth.uid() or public.is_admin());
 create policy "löschen" on public.events for delete to authenticated using (owner = auth.uid() or public.is_admin());
