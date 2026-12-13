@@ -170,11 +170,13 @@ function WeekStrip({ today }: { today: string }) {
         const n = countLessons(all)
         const sol = all.length - n
         return (
-          <li key={day} className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm">
+          <li key={day} className="flex items-start gap-3 rounded-lg px-2 py-1.5 text-sm">
             <span className={`w-[5.5rem] shrink-0 whitespace-nowrap font-medium ${day === today ? 'text-brand-600 dark:text-brand-300' : ''}`}>{weekdayName(day).slice(0, 2)} {fmtShort(day)}</span>
-            <span className="flex min-w-0 flex-1 flex-wrap gap-1">
-              {ev.map((e) => <span key={e.id} className="chip max-w-full truncate text-white" style={{ background: e.color || catOf(e.category).color }}>{e.title}</span>)}
-              {!ev.length && <span className="muted text-xs">{n ? `${n} ${n === 1 ? 'Lektion' : 'Lektionen'}${sol ? ' + SOL' : ''}` : sol ? 'nur SOL' : '–'}</span>}
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="muted whitespace-nowrap text-xs">{n ? `${n} ${n === 1 ? 'Lektion' : 'Lektionen'}${sol ? ' + SOL' : ''}` : sol ? 'nur SOL' : '–'}</span>
+              {ev.length > 0 && <span className="flex min-w-0 flex-wrap gap-1">
+                {ev.map((e) => <span key={e.id} className="chip block max-w-full truncate text-white" style={{ background: e.color || catOf(e.category).color }} title={e.title}>{e.title}</span>)}
+              </span>}
             </span>
           </li>
         )
