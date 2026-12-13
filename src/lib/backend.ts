@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 /** Alle Tabellen haben dieselbe Form: id, owner, data (JSON). */
-export type Table = 'events' | 'holidays' | 'lessons' | 'absences' | 'grades' | 'personal'
+export type Table = 'events' | 'holidays' | 'lessons' | 'absences' | 'grades' | 'personal' | 'groups' | 'classinfo'
 export interface Row { id: string; owner: string | null; data: Record<string, unknown> }
 export interface Profile {
   id: string
@@ -118,7 +118,7 @@ function previewBackend(): Backend {
     async currentUserId() { return signedIn ? me.id : null },
     onAuthChange(cb) { authSubs.add(cb); return () => authSubs.delete(cb) },
     async getProfile() { return me },
-    async listProfiles() { return [me] },
+    async listProfiles() { return [me, ...((typeof window !== 'undefined' && (window as unknown as { __CH_ACCOUNTS?: Profile[] }).__CH_ACCOUNTS) || [])] },
     async updateSettings(_id, s) { me.settings = s },
     async changePassword() { return null },
   }

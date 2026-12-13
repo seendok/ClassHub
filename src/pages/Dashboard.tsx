@@ -5,6 +5,7 @@ import { countdownParts, diffDays, fmt, fmtLong, fmtShort, isoWeek, nowHM, today
 import { catOf, holOf } from '../lib/types'
 import { Clamp, Dot, Empty, shortRoom } from '../components/ui'
 import { useStore } from '../lib/store'
+import { myGroup } from './Groups'
 import { countLessons, daySchedule, durationMin, fmtMin, statusAt, type Slot } from '../lib/breaks'
 import { clockHMS, isoWeekday, toMin, zurichMinutes } from '../lib/dates'
 import { go } from '../App'
@@ -149,6 +150,10 @@ export default function Dashboard() {
             })}</ul>}
         </Panel>
 
+        <Panel title="Unsere Klasse" link="gruppen" linkLabel="Gruppen">
+          <ClassPanel today={today} />
+        </Panel>
+
         <Panel title="Diese Woche">
           <WeekStrip today={today} />
         </Panel>
@@ -254,6 +259,36 @@ function LiveNow({ slots }: { slots: Slot[] }) {
           <div className={`h-full rounded-full ${tone === 'amber' ? 'bg-amber-500' : 'bg-brand-600 dark:bg-brand-300'}`} style={{ width: `${Math.min(100, progress * 100)}%` }} />
         </div>
       )}
+    </div>
+  )
+}
+
+function ClassPanel({ today }: { today: string }) {
+  const { classInfo, groupWorks } = useData()
+  const { uid } = useStore()
+  const mine = groupWorks.filter((w) => (!w.date || w.date >= today) && myGroup(w, uid)).slice(0, 3)
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-ink-800/60">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white">
+          {(classInfo.klassenchef || '?').split(/\s+/).map((x) => x[0]).slice(0, 2).join('')}
+        </span>
+        <div className="min-w-0">
+          <p className="muted text-xs">Klassenchef</p>
+          <p className="truncate font-semibold">{classInfo.klassenchef || 'noch nicht eingetragen'}</p>
+          {classInfo.stellvertretung && <p className="muted truncate text-xs">Stellvertretung: {classInfo.stellvertretung}</p>}
+        </div>
+      </div>
+      {mine.length > 0 ? (
+        <ul className="space-y-2">
+          {mine.map((w) => { const g = myGroup(w, uid)!; return (
+            <li key={w.id} className="text-sm">
+              <p className="font-medium">{w.title}{w.date && <span className="muted font-normal"> · {fmtShort(w.date)}</span>}</p>
+              <p className="muted text-xs">{g.name}{g.topic ? ` · ${g.topic}` : ''} · mit {g.members.filter((m) => m.id !== uid).map((m) => m.name.split(' ')[0]).join(', ') || 'niemandem'}</p>
+            </li>
+          ) })}
+        </ul>
+      ) : <p className="muted text-sm">Du bist gerade in keiner Gruppenarbeit eingeteilt.</p>}
     </div>
   )
 }

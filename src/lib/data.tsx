@@ -1,14 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useCol, useStore } from './store'
 import { backend, type Profile as AccountProfile } from './backend'
-import type { Absence, ClassEvent, Grade, Holiday, Lesson, Profile, Student } from './types'
+import type { Absence, ClassEvent, ClassInfo, Grade, GroupWork, Holiday, Lesson, Profile, Student } from './types'
 import { catOf, holOf } from './types'
 import { addDays, inRange, isoWeekday, toMin } from './dates'
 
 interface Data {
   events: ClassEvent[] // Klassentermine + eigene private Einträge
   holidays: Holiday[]; lessons: Lesson[]; students: Student[]; absences: Absence[]
-  grades: Grade[]; profile: Profile; accounts: AccountProfile[]; loading: boolean; stale: boolean
+  grades: Grade[]; profile: Profile; groupWorks: GroupWork[]; classInfo: ClassInfo; accounts: AccountProfile[]; loading: boolean; stale: boolean
 }
 const DataCtx = createContext<Data>(null as unknown as Data)
 export const useData = () => useContext(DataCtx)
@@ -26,6 +26,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const le = useCol<Lesson>('lessons')
   const ab = useCol<Absence>('absences')
   const gr = useCol<Grade>('grades')
+  const gw = useCol<GroupWork>('groups')
+  const ci = useCol<ClassInfo>('classinfo')
   const [accounts, setAccounts] = useState<AccountProfile[]>([])
   useEffect(() => { if (realAdmin && uid) backend.listProfiles().then(setAccounts).catch(() => {}) }, [realAdmin, uid])
 
@@ -40,10 +42,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
     absences: ab.items.filter((a) => isAdmin || !a.owner || a.owner === uid).sort((a, b) => b.date.localeCompare(a.date)),
     grades: [...gr.items].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
     profile: { me: me?.full_name, ...(me?.settings ?? {}) },
+    groupWorks: gw.items.map((g) => ({ ...g, groups: g.groups ?? [], description: g.description ?? '', subject: g.subject ?? '' })).sort((a, b) => (a.date || '').localeCompare(b.date || '')),
+    classInfo: ci.items.find((c) => c.id === 'main') ?? { id: 'main' },
     accounts,
     loading: ev.loading || ho.loading,
     stale: ev.failed || ho.failed,
-  }), [ev.items, pe.items, ho.items, le.items, ab.items, gr.items, me, isAdmin, uid, accounts, ev.loading, ho.loading, ev.failed, ho.failed])
+  }), [ev.items, pe.items, ho.items, le.items, ab.items, gr.items, gw.items, ci.items, me, isAdmin, uid, accounts, ev.loading, ho.loading, ev.failed, ho.failed])
   return <DataCtx.Provider value={value}>{children}</DataCtx.Provider>
 }
 

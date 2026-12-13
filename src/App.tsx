@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Menu, NotebookPen, Palmtree, Search, Settings as Cog, ShieldCheck, Sparkles, UserX, X } from 'lucide-react'
+import { CalendarDays, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Menu, NotebookPen, Palmtree, Search, Settings as Cog, ShieldCheck, Sparkles, UserX, Users, X } from 'lucide-react'
 import { useStore } from './lib/store'
 import { useData } from './lib/data'
 import { fmt, isoWeek, todayISO } from './lib/dates'
@@ -15,6 +15,7 @@ import Grades from './pages/Grades'
 import Holidays from './pages/Holidays'
 import SettingsPage from './pages/Settings'
 import MyEntries from './pages/MyEntries'
+import Groups from './pages/Groups'
 import Login, { ChangePassword } from './pages/Login'
 
 export const ROUTES = [
@@ -23,6 +24,7 @@ export const ROUTES = [
   { id: 'eintraege', label: 'Meine Einträge', icon: NotebookPen },
   { id: 'stundenplan', label: 'Stundenplan', icon: CalendarRange },
   { id: 'pruefungen', label: 'Prüfungen', icon: ClipboardList },
+  { id: 'gruppen', label: 'Gruppen', icon: Users },
   { id: 'absenzen', label: 'Absenzen', icon: UserX },
   { id: 'noten', label: 'Notenrechner', icon: GraduationCap },
   { id: 'ferien', label: 'Ferien', icon: Palmtree },
@@ -129,7 +131,7 @@ function Shell() {
   }, [])
 
   const today = todayISO()
-  const Page = { dashboard: Dashboard, kalender: CalendarPage, eintraege: MyEntries, stundenplan: Timetable, pruefungen: Exams, absenzen: Absences, noten: Grades, ferien: Holidays, einstellungen: SettingsPage }[route]
+  const Page = { dashboard: Dashboard, kalender: CalendarPage, eintraege: MyEntries, stundenplan: Timetable, pruefungen: Exams, gruppen: Groups, absenzen: Absences, noten: Grades, ferien: Holidays, einstellungen: SettingsPage }[route]
   const label = ROUTES.find((r) => r.id === route)!.label
 
   const sidebar = (

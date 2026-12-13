@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { LogOut } from 'lucide-react'
 import { useData } from '../lib/data'
-import { useStore } from '../lib/store'
+import { useStore, useWriter } from '../lib/store'
 import { backend } from '../lib/backend'
 import { CATEGORIES } from '../lib/types'
 import { Dot, Field, PageHeader, Segmented } from '../components/ui'
@@ -9,7 +9,11 @@ import { ChangePassword } from './Login'
 import { AdminSwitch, applyTheme, type Theme } from '../App'
 
 export default function SettingsPage() {
-  const { accounts } = useData()
+  const { accounts, classInfo } = useData()
+  const { save } = useWriter()
+  const [chef, setChef] = useState('')
+  const [vize, setVize] = useState('')
+  useEffect(() => { setChef(classInfo.klassenchef || ''); setVize(classInfo.stellvertretung || '') }, [classInfo.klassenchef, classInfo.stellvertretung])
   const { uid, me, isAdmin, realAdmin, reloadProfile, signOut, toast } = useStore()
   const [theme, setTheme] = useState<Theme>(() => { try { return (localStorage.getItem('ch-theme') as Theme) || 'system' } catch { return 'system' } })
   const [days, setDays] = useState(me?.settings.reminderDays ?? 7)
@@ -58,6 +62,23 @@ export default function SettingsPage() {
             <li><b>Nur der Admin</b> (Besar Djelili) ändert Prüfungsplan, Stundenplan und Ferien.</li>
           </ul>
         </section>
+
+        {isAdmin && (
+          <section className="card p-5">
+            <h2 className="font-semibold">Klassenchef</h2>
+            <p className="muted mb-3 text-sm">Wird allen auf dem Dashboard angezeigt.</p>
+            <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); save('classinfo', { id: 'main', klassenchef: chef.trim(), stellvertretung: vize.trim() }) }}>
+              <Field label="Klassenchef">
+                <input className="input" list="ch-accounts" value={chef} onChange={(e) => setChef(e.target.value)} />
+              </Field>
+              <Field label="Stellvertretung (optional)">
+                <input className="input" list="ch-accounts" value={vize} onChange={(e) => setVize(e.target.value)} />
+              </Field>
+              <datalist id="ch-accounts">{accounts.map((a) => <option key={a.id} value={a.full_name} />)}</datalist>
+              <button className="btn-primary">Speichern</button>
+            </form>
+          </section>
+        )}
 
         {isAdmin && (
           <section className="card p-5">

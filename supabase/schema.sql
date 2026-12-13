@@ -33,7 +33,7 @@ grant update (settings, must_change_pw) on public.profiles to authenticated;
 do $$
 declare t text;
 begin
-  foreach t in array array['events','holidays','lessons','absences','grades','personal'] loop
+  foreach t in array array['events','holidays','lessons','absences','grades','personal','groups','classinfo'] loop
     execute format($f$
       create table if not exists public.%I (
         id text primary key,
@@ -54,7 +54,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['holidays','lessons'] loop
+  foreach t in array array['holidays','lessons','groups','classinfo'] loop
     execute format('create policy "lesen" on public.%I for select to authenticated using (true)', t);
     execute format('create policy "schreiben" on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
   end loop;
@@ -86,15 +86,15 @@ grant all on all tables in schema public to service_role;
 grant execute on function public.is_admin() to authenticated, service_role;
 
 -- Ohne Anmeldung: kein Zugriff auf irgendetwas
-revoke all on public.events, public.holidays, public.lessons, public.absences, public.grades, public.personal, public.profiles from anon;
-grant select, insert, update, delete on public.events, public.holidays, public.lessons, public.absences, public.grades, public.personal to authenticated;
+revoke all on public.events, public.holidays, public.lessons, public.absences, public.grades, public.personal, public.groups, public.classinfo, public.profiles from anon;
+grant select, insert, update, delete on public.events, public.holidays, public.lessons, public.absences, public.grades, public.personal, public.groups, public.classinfo to authenticated;
 grant select on public.profiles to authenticated;
 
 -- Live-Aktualisierung (Änderungen erscheinen sofort bei allen)
 do $$
 declare t text;
 begin
-  foreach t in array array['events','holidays','lessons','absences','grades','personal'] loop
+  foreach t in array array['events','holidays','lessons','absences','grades','personal','groups','classinfo'] loop
     begin
       execute format('alter publication supabase_realtime add table public.%I', t);
     exception when duplicate_object then null;

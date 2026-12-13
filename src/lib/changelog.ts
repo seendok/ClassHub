@@ -9,6 +9,10 @@ export interface Patch {
 
 export const CHANGELOG: Patch[] = [
   {
+    version: '1.15', date: '2026-12-13', title: 'Gruppen & Klassenchef',
+    changes: ['Neue Seite «Gruppen»: Gruppenarbeiten mit Einteilung, Thema und Datum. Deine Gruppe ist hervorgehoben.', 'Der Admin kann Gruppen von Hand oder zufällig einteilen.', 'Das Dashboard zeigt den Klassenchef und deine nächsten Gruppenarbeiten.'],
+  },
+  {
     version: '1.14', date: '2026-12-13', title: 'Versionen & Neuigkeiten',
     changes: ['Neuer Knopf mit der Versionsnummer: zeigt alle Updates von ClassHub.', 'Ein roter Punkt erscheint, sobald es etwas Neues gibt.'],
   },

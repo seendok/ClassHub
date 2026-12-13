@@ -116,3 +116,17 @@ export interface Grade {
 export interface Student { id: string; name: string }
 
 export interface Profile { me?: string; reminderDays?: number; targets?: Record<string, number> }
+
+/** Gruppenarbeit mit Gruppen (nur Admin erstellt, alle sehen sie) */
+export interface Member { id: string; name: string }
+export interface WorkGroup { name: string; topic: string; members: Member[] }
+export interface GroupWork {
+  id: string
+  title: string
+  subject: string
+  date: string // Abgabe / Präsentation
+  description: string
+  groups: WorkGroup[]
+}
+/** Allgemeine Infos zur Klasse (ein Dokument mit id «main») */
+export interface ClassInfo { id: string; klassenchef?: string; stellvertretung?: string }
