@@ -1,0 +1,96 @@
+export type Category =
+  | 'lektion' | 'coaching' | 'sport' | 'pruefung' | 'ferien' | 'abgabe' | 'veranstaltung' | 'sonstiges'
+
+export const CATEGORIES: { id: Category; label: string; color: string }[] = [
+  { id: 'lektion', label: 'Schulstunde', color: '#3b5b9a' },
+  { id: 'coaching', label: 'Coaching', color: '#0d9488' },
+  { id: 'sport', label: 'Sportunterricht', color: '#16a34a' },
+  { id: 'pruefung', label: 'Prüfung', color: '#dc2626' },
+  { id: 'ferien', label: 'Ferien / Feiertag', color: '#d97706' },
+  { id: 'abgabe', label: 'Abgabetermin', color: '#9333ea' },
+  { id: 'veranstaltung', label: 'Klassenveranstaltung', color: '#db2777' },
+  { id: 'sonstiges', label: 'Sonstiges', color: '#64748b' },
+]
+export const catOf = (c: string) => CATEGORIES.find((x) => x.id === c) ?? CATEGORIES[7]
+
+export interface ClassEvent {
+  id: string
+  title: string
+  subject: string
+  date: string // YYYY-MM-DD
+  endDate?: string
+  start?: string // HH:MM ('' = ganztägig / gemäss Stundenplan)
+  end?: string
+  room: string
+  teacher: string
+  description: string
+  category: Category
+  color: string
+  private?: boolean // nur für mich sichtbar (Tabelle personal)
+}
+
+export type HolidayType = 'schulferien' | 'feiertag' | 'frei' | 'semesterferien' | 'veranstaltung'
+export const HOLIDAY_TYPES: { id: HolidayType; label: string; color: string; free: boolean }[] = [
+  { id: 'schulferien', label: 'Schulferien', color: '#d97706', free: true },
+  { id: 'feiertag', label: 'Feiertag', color: '#e11d48', free: true },
+  { id: 'frei', label: 'Unterrichtsfrei', color: '#0891b2', free: true },
+  { id: 'semesterferien', label: 'Semesterferien', color: '#7c3aed', free: true },
+  { id: 'veranstaltung', label: 'Schulische Veranstaltung', color: '#475569', free: false },
+]
+export const holOf = (t: string) => HOLIDAY_TYPES.find((x) => x.id === t) ?? HOLIDAY_TYPES[4]
+
+export interface Holiday {
+  id: string
+  title: string
+  type: HolidayType
+  start: string
+  end: string
+  note: string
+}
+
+export interface Lesson {
+  id: string
+  kind: 'weekly' | 'single'
+  weekday: number // 1=Mo … 5=Fr (6=Sa)
+  date?: string // für Sonderstunden
+  start: string
+  end: string
+  subject: string
+  teacher: string
+  room: string
+  color: string
+  validFrom: string
+  validTo: string
+  skip: string[] // ausgefallene Daten
+  note: string
+}
+
+export const REASONS = ['Krankheit', 'Verspätung', 'Arzttermin', 'Privat', 'Sonstiges'] as const
+export interface Absence {
+  id: string
+  owner?: string | null
+  student: string
+  date: string
+  subject: string
+  teacher: string
+  lessons: number
+  reason: string
+  excused: boolean
+  fullDay: boolean
+  note: string
+}
+
+export const HKBS = ['A', 'B', 'C', 'D', 'E', 'F'] as const
+export interface Grade {
+  id: string
+  label: string
+  hkb: string
+  grade: number
+  weight: number
+  date: string
+  note: string
+}
+
+export interface Student { id: string; name: string }
+
+export interface Profile { me?: string; reminderDays?: number; targets?: Record<string, number> }

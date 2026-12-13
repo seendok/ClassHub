@@ -1,0 +1,116 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCol, useStore } from './store'
+import { backend, type Profile as AccountProfile } from './backend'
+import type { Absence, ClassEvent, Grade, Holiday, Lesson, Profile, Student } from './types'
+import { catOf, holOf } from './types'
+import { addDays, inRange, isoWeekday, toMin } from './dates'
+
+interface Data {
+  events: ClassEvent[] // Klassentermine + eigene private Einträge
+  holidays: Holiday[]; lessons: Lesson[]; students: Student[]; absences: Absence[]
+  grades: Grade[]; profile: Profile; accounts: AccountProfile[]; loading: boolean; stale: boolean
+}
+const DataCtx = createContext<Data>(null as unknown as Data)
+export const useData = () => useContext(DataCtx)
+
+const fillEvent = (e: ClassEvent, priv: boolean): ClassEvent => ({
+  ...e, subject: e.subject ?? '', endDate: e.endDate ?? '', start: e.start ?? '', end: e.end ?? '', room: e.room ?? '',
+  teacher: e.teacher ?? '', description: e.description ?? '', color: e.color ?? '', private: priv,
+})
+
+export function DataProvider({ children }: { children: ReactNode }) {
+  const { me, isAdmin, uid } = useStore()
+  const ev = useCol<ClassEvent>('events')
+  const pe = useCol<ClassEvent>('personal')
+  const ho = useCol<Holiday>('holidays')
+  const le = useCol<Lesson>('lessons')
+  const ab = useCol<Absence>('absences')
+  const gr = useCol<Grade>('grades')
+  const [accounts, setAccounts] = useState<AccountProfile[]>([])
+  useEffect(() => { if (isAdmin && uid) backend.listProfiles().then(setAccounts).catch(() => {}) }, [isAdmin, uid])
+
+  const value = useMemo<Data>(() => ({
+    events: [...ev.items.map((e) => fillEvent(e, false)), ...pe.items.map((e) => fillEvent(e, true))]
+      .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))),
+    holidays: ho.items.map((h) => ({ ...h, note: h.note ?? '', end: h.end || h.start })).sort((a, b) => a.start.localeCompare(b.start)),
+    lessons: le.items.map((l) => ({ ...l, skip: l.skip ?? [] })),
+    students: (isAdmin ? accounts : me ? [me] : []).map((p) => ({ id: p.id, name: p.full_name })),
+    absences: [...ab.items].sort((a, b) => b.date.localeCompare(a.date)),
+    grades: [...gr.items].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
+    profile: { me: me?.full_name, ...(me?.settings ?? {}) },
+    accounts,
+    loading: ev.loading || ho.loading,
+    stale: ev.failed || ho.failed,
+  }), [ev.items, pe.items, ho.items, le.items, ab.items, gr.items, me, isAdmin, accounts, ev.loading, ho.loading, ev.failed, ho.failed])
+  return <DataCtx.Provider value={value}>{children}</DataCtx.Provider>
+}
+
+/* ---------- Kalender-Vorkommen ---------- */
+export interface Occ {
+  key: string
+  kind: 'event' | 'holiday' | 'lesson'
+  title: string
+  subtitle: string
+  date: string
+  endDate?: string
+  start?: string
+  end?: string
+  color: string
+  category: string
+  room?: string
+  teacher?: string
+  description?: string
+  ref: ClassEvent | Holiday | Lesson
+  cancelled?: boolean
+  private?: boolean
+}
+
+export function freeDay(holidays: Holiday[], d: string) {
+  return holidays.find((h) => holOf(h.type).free && inRange(d, h.start, h.end))
+}
+
+export function lessonsOn(lessons: Lesson[], holidays: Holiday[], d: string, includeCancelled = false): Occ[] {
+  const free = freeDay(holidays, d)
+  const out: Occ[] = []
+  for (const l of lessons) {
+    let hit = false
+    if (l.kind === 'single') hit = l.date === d
+    else hit = l.weekday === isoWeekday(d) && d >= (l.validFrom || '0000') && d <= (l.validTo || '9999') && !free
+    if (!hit) continue
+    const cancelled = (l.skip || []).includes(d)
+    if (cancelled && !includeCancelled) continue
+    out.push({
+      key: `l-${l.id}-${d}`, kind: 'lesson', title: l.subject || 'Lektion', subtitle: [l.room && `Zi. ${l.room}`, l.teacher].filter(Boolean).join(' · '),
+      date: d, start: l.start, end: l.end, color: l.color || catOf('lektion').color, category: 'lektion',
+      room: l.room, teacher: l.teacher, description: l.note, ref: l, cancelled,
+    })
+  }
+  return out.sort((a, b) => toMin(a.start) - toMin(b.start))
+}
+
+export function occurrences(d: Pick<Data, 'events' | 'holidays' | 'lessons'>, from: string, to: string, withLessons = true): Occ[] {
+  const out: Occ[] = []
+  for (const e of d.events) {
+    const end = e.endDate || e.date
+    if (end < from || e.date > to) continue
+    out.push({
+      key: (e.private ? 'p-' : 'e-') + e.id, kind: 'event', title: e.title, subtitle: [e.subject, e.room && `Zi. ${e.room}`].filter(Boolean).join(' · '),
+      date: e.date, endDate: e.endDate, start: e.start, end: e.end, color: e.color || catOf(e.category).color,
+      category: e.category, room: e.room, teacher: e.teacher, description: e.description, ref: e, private: e.private,
+    })
+  }
+  for (const h of d.holidays) {
+    if (h.end < from || h.start > to) continue
+    out.push({
+      key: 'h-' + h.id, kind: 'holiday', title: h.title, subtitle: holOf(h.type).label, date: h.start, endDate: h.end,
+      color: holOf(h.type).color, category: 'ferien', description: h.note, ref: h,
+    })
+  }
+  if (withLessons) {
+    for (let x = from; x <= to; x = addDays(x, 1)) out.push(...lessonsOn(d.lessons, d.holidays, x))
+  }
+  return out
+}
+
+export const onDay = (occ: Occ[], d: string) => occ.filter((o) => inRange(d, o.date, o.endDate))
+export const timed = (o: Occ) => !!o.start && (!o.endDate || o.endDate === o.date)

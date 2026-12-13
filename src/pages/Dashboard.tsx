@@ -1,0 +1,199 @@
+import { useEffect, useMemo, useState } from 'react'
+import { BellRing, CalendarDays, CalendarRange, ChevronRight, Clock, GraduationCap, MapPin, UserX } from 'lucide-react'
+import { useData, lessonsOn, freeDay } from '../lib/data'
+import { countdownParts, diffDays, fmt, fmtLong, fmtShort, isoWeek, nowHM, todayISO, weekdayName, zurichHour } from '../lib/dates'
+import { catOf, holOf } from '../lib/types'
+import { Dot, Empty } from '../components/ui'
+import { useStore } from '../lib/store'
+import { go } from '../App'
+
+export function useNow(ms = 30000) {
+  const [n, setN] = useState(() => new Date())
+  useEffect(() => { const t = setInterval(() => setN(new Date()), ms); return () => clearInterval(t) }, [ms])
+  return n
+}
+
+export const upcomingExams = (events: ReturnType<typeof useData>['events'], today: string, hm: string) =>
+  events.filter((e) => e.category === 'pruefung' && (e.date > today || (e.date === today && (!e.start || e.start >= hm))))
+
+export default function Dashboard() {
+  const d = useData()
+  const now = useNow()
+  const today = todayISO(now)
+  const hm = nowHM(now)
+  const hour = zurichHour(now)
+  const greet = hour < 5 ? 'Guten Abend' : hour < 11 ? 'Guten Morgen' : hour < 17 ? 'Guten Tag' : 'Guten Abend'
+  const reminder = d.profile.reminderDays ?? 7
+
+  const exams = useMemo(() => upcomingExams(d.events, today, hm), [d.events, today, hm])
+  const next = exams[0]
+  const cd = next ? countdownParts(next.date, next.start, now) : null
+  const soon = exams.filter((e) => diffDays(today, e.date) <= reminder)
+  const otherEvents = d.events.filter((e) => e.category !== 'pruefung' && (e.endDate || e.date) >= today).slice(0, 5)
+  const todayLessons = lessonsOn(d.lessons, d.holidays, today)
+  const todayEvents = d.events.filter((e) => today >= e.date && today <= (e.endDate || e.date))
+  const free = freeDay(d.holidays, today)
+  const hols = d.holidays.filter((h) => h.end >= today && h.type !== 'veranstaltung').slice(0, 4)
+  const { isAdmin } = useStore()
+  const me = isAdmin ? undefined : d.profile.me
+  const myAbs = me ? d.absences.filter((a) => a.student === me) : d.absences
+  const total = myAbs.reduce((s, a) => s + (a.lessons || 0), 0)
+  const exc = myAbs.filter((a) => a.excused).reduce((s, a) => s + (a.lessons || 0), 0)
+
+  return (
+    <div className="space-y-6">
+      <section className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="card flex flex-col justify-between p-6">
+          <div>
+            <p className="muted text-sm">{fmtLong(today)} · KW {isoWeek(today)}</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{greet}, THS 1c</h1>
+            <p className="muted mt-2 max-w-lg">
+              {free ? `Heute ist unterrichtsfrei: ${free.title}.` : todayLessons.length ? `Heute stehen ${todayLessons.length} Lektionen auf dem Plan.` : 'Für heute sind keine Lektionen eingetragen.'}
+              {exams.length ? ` ${exams.length} Prüfungen stehen noch an.` : ''}
+            </p>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[
+              { r: 'kalender', l: 'Kalender', i: CalendarDays },
+              { r: 'stundenplan', l: 'Stundenplan', i: CalendarRange },
+              { r: 'absenzen', l: 'Absenzen', i: UserX },
+              { r: 'noten', l: 'Notenrechner', i: GraduationCap },
+            ].map((q) => (
+              <a key={q.r} href={'#' + q.r} className="flex min-h-[64px] flex-col justify-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium transition hover:border-navy-300 hover:bg-navy-50 dark:border-navy-800 dark:hover:bg-navy-800">
+                <q.i size={18} className="text-navy-600 dark:text-navy-300" />{q.l}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative overflow-hidden rounded-2xl bg-navy-800 p-6 text-white shadow-sm dark:bg-navy-700">
+          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/5" />
+          <p className="text-sm text-navy-200">Nächste Prüfung</p>
+          {next && cd ? (
+            <>
+              <p className="mt-1 text-xl font-semibold">{next.title}</p>
+              <p className="text-sm text-navy-200">{weekdayName(next.date)}, {fmt(next.date)}{next.start ? ` · ${next.start} Uhr` : ' · gemäss Stundenplan'}{next.subject ? ` · ${next.subject}` : ''}</p>
+              <div className="mt-5 flex gap-3">
+                {[[cd.days, 'Tage'], [cd.hours, 'Std.'], [cd.minutes, 'Min.']].map(([v, l]) => (
+                  <div key={l as string} className="min-w-[72px] rounded-xl bg-white/10 px-3 py-2 text-center">
+                    <p className="text-3xl font-semibold tabular-nums">{v}</p><p className="text-xs text-navy-200">{l}</p>
+                  </div>
+                ))}
+              </div>
+              <button className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-white/90 hover:text-white" onClick={() => go('pruefungen')}>Alle Prüfungen <ChevronRight size={16} /></button>
+            </>
+          ) : <p className="mt-3 text-navy-200">Keine anstehenden Prüfungen eingetragen.</p>}
+        </div>
+      </section>
+
+      {soon.length > 0 && (
+        <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
+          <BellRing size={18} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-medium">Erinnerung: {soon.length === 1 ? 'eine Prüfung' : `${soon.length} Prüfungen`} in den nächsten {reminder} Tagen</p>
+            <p className="mt-0.5">{soon.map((e) => `${e.title} (${fmtShort(e.date)}${e.start ? ' ' + e.start : ''})`).join(' · ')}</p>
+          </div>
+        </div>
+      )}
+
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <Panel title="Heute" link="stundenplan" linkLabel="Stundenplan">
+          {free && <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">{free.title} – unterrichtsfrei</p>}
+          {todayLessons.length + todayEvents.length === 0 && !free
+            ? <Empty icon={<Clock size={20} />} title="Keine Lektionen heute" text="Lektionen erscheinen hier, sobald der Stundenplan erfasst ist." />
+            : <ul className="space-y-1.5">
+              {todayEvents.map((e) => <Row key={e.id} color={e.color || catOf(e.category).color} title={e.title} meta={e.start ? `${e.start}${e.end ? '–' + e.end : ''}` : 'ganztägig'} sub={e.room} />)}
+              {todayLessons.map((l) => <Row key={l.key} color={l.color} title={l.title} meta={`${l.start}–${l.end}`} sub={l.subtitle} live={hm >= (l.start || '') && hm < (l.end || '')} />)}
+            </ul>}
+        </Panel>
+
+        <Panel title="Nächste Prüfungen" link="pruefungen" linkLabel="Alle">
+          {exams.length === 0 ? <Empty icon={<GraduationCap size={20} />} title="Keine Prüfungen geplant" /> :
+            <ul className="space-y-1.5">{exams.slice(0, 5).map((e) => (
+              <Row key={e.id} color={e.color || catOf('pruefung').color} title={e.title} meta={`${fmtShort(e.date)} · in ${diffDays(today, e.date)} T.`} sub={[e.subject, e.start ? e.start + ' Uhr' : 'gemäss Stundenplan'].filter(Boolean).join(' · ')} />
+            ))}</ul>}
+        </Panel>
+
+        <Panel title="Wichtige Termine" link="kalender" linkLabel="Kalender">
+          {otherEvents.length === 0 ? <Empty icon={<CalendarDays size={20} />} title="Keine weiteren Termine" /> :
+            <ul className="space-y-1.5">{otherEvents.map((e) => (
+              <Row key={e.id} color={e.color || catOf(e.category).color} title={e.title} meta={fmtShort(e.date)} sub={[e.start && `${e.start}${e.end ? '–' + e.end : ''}`, e.room].filter(Boolean).join(' · ')} />
+            ))}</ul>}
+        </Panel>
+
+        <Panel title={me ? `Absenzen · ${me}` : 'Absenzen der Klasse'} link="absenzen" linkLabel="Verwalten">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <Mini label="Lektionen" value={total} />
+            <Mini label="Entschuldigt" value={exc} color="#16a34a" />
+            <Mini label="Offen" value={total - exc} color={total - exc ? '#dc2626' : undefined} />
+          </div>
+          {myAbs.slice(0, 3).map((a) => <p key={a.id} className="muted mt-2 truncate text-xs">{fmt(a.date)} · {a.subject || 'ganzer Tag'} · {a.lessons} L. · {a.excused ? 'entschuldigt' : 'unentschuldigt'}{me ? '' : ` · ${a.student}`}</p>)}
+          {!myAbs.length && <p className="muted mt-3 text-center text-sm">Noch keine Absenzen erfasst.</p>}
+        </Panel>
+
+        <Panel title="Kommende Ferien & freie Tage" link="ferien" linkLabel="Übersicht">
+          {hols.length === 0 ? <Empty icon={<CalendarDays size={20} />} title="Keine Ferien eingetragen" /> :
+            <ul className="space-y-1.5">{hols.map((h) => {
+              const dd = diffDays(today, h.start)
+              return <Row key={h.id} color={holOf(h.type).color} title={h.title} meta={dd <= 0 ? 'läuft' : `in ${dd} T.`} sub={h.start === h.end ? fmt(h.start) : `${fmt(h.start)} – ${fmt(h.end)}`} />
+            })}</ul>}
+        </Panel>
+
+        <Panel title="Diese Woche">
+          <WeekStrip today={today} />
+        </Panel>
+      </section>
+    </div>
+  )
+}
+
+function WeekStrip({ today }: { today: string }) {
+  const d = useData()
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const x = new Date(today + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + i); return x.toISOString().slice(0, 10)
+  })
+  return (
+    <ul className="space-y-1">
+      {days.map((day) => {
+        const ev = d.events.filter((e) => day >= e.date && day <= (e.endDate || e.date))
+        const n = lessonsOn(d.lessons, d.holidays, day).length
+        return (
+          <li key={day} className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm">
+            <span className={`w-[5.5rem] shrink-0 whitespace-nowrap font-medium ${day === today ? 'text-navy-600 dark:text-navy-300' : ''}`}>{weekdayName(day).slice(0, 2)} {fmtShort(day)}</span>
+            <span className="flex min-w-0 flex-1 flex-wrap gap-1">
+              {ev.map((e) => <span key={e.id} className="chip max-w-full truncate text-white" style={{ background: e.color || catOf(e.category).color }}>{e.title}</span>)}
+              {!ev.length && <span className="muted text-xs">{n ? `${n} ${n === 1 ? 'Lektion' : 'Lektionen'}` : '–'}</span>}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Panel({ title, link, linkLabel, children }: { title: string; link?: string; linkLabel?: string; children: React.ReactNode }) {
+  return (
+    <div className="card p-5">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-semibold">{title}</h2>
+        {link && <a href={'#' + link} className="inline-flex items-center text-sm font-medium text-navy-600 hover:underline dark:text-navy-300">{linkLabel}<ChevronRight size={16} /></a>}
+      </div>
+      {children}
+    </div>
+  )
+}
+function Row({ color, title, meta, sub, live }: { color: string; title: string; meta: string; sub?: string; live?: boolean }) {
+  return (
+    <li className={`flex items-start gap-3 rounded-xl px-2 py-2 ${live ? 'bg-navy-50 dark:bg-navy-800' : ''}`}>
+      <span className="mt-1.5"><Dot color={color} /></span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{title}{live && <span className="chip ml-2 bg-navy-600 text-white">jetzt</span>}</p>
+        {sub && <p className="muted flex items-center gap-1 truncate text-xs">{sub.includes('Zi.') && <MapPin size={12} />}{sub}</p>}
+      </div>
+      <span className="muted shrink-0 text-xs tabular-nums">{meta}</span>
+    </li>
+  )
+}
+function Mini({ label, value, color }: { label: string; value: number; color?: string }) {
+  return <div className="rounded-xl bg-slate-50 py-3 dark:bg-navy-800"><p className="text-2xl font-semibold tabular-nums" style={color ? { color } : undefined}>{value}</p><p className="muted text-xs">{label}</p></div>
+}
