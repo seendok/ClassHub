@@ -15,7 +15,7 @@ export const useData = () => useContext(DataCtx)
 
 const fillEvent = (e: ClassEvent, priv: boolean): ClassEvent => ({
   ...e, subject: e.subject ?? '', endDate: e.endDate ?? '', start: e.start ?? '', end: e.end ?? '', room: e.room ?? '',
-  teacher: e.teacher ?? '', description: e.description ?? '', color: e.color ?? '', private: priv,
+  teacher: e.teacher ?? '', description: e.description ?? '', color: e.color ?? '', private: priv, author: e.author ?? '',
 })
 
 export function DataProvider({ children }: { children: ReactNode }) {

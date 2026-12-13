@@ -3,7 +3,7 @@ import { CATEGORIES, HOLIDAY_TYPES, catOf, type ClassEvent, type Holiday, type L
 import { useStore, useWriter } from '../lib/store'
 import { fmt, isoWeek, isoWeekday, todayISO, toMin, WD_LONG, weekdayName } from '../lib/dates'
 import { DeleteButton, Field, Modal, Segmented } from './ui'
-import { Lock } from 'lucide-react'
+import { Lock, Users } from 'lucide-react'
 
 const SWATCHES = ['#3b5b9a', '#0d9488', '#16a34a', '#dc2626', '#d97706', '#9333ea', '#db2777', '#64748b', '#0284c7', '#ca8a04']
 
@@ -24,7 +24,7 @@ export const blankEvent = (date = todayISO(), category: ClassEvent['category'] =
 })
 
 export function EventForm({ open, onClose, initial }: { open: boolean; onClose(): void; initial: (Omit<ClassEvent, 'id'> & { id?: string }) | null }) {
-  const { isAdmin } = useStore()
+  const { isAdmin, realAdmin, uid, me } = useStore()
   const { save, remove } = useWriter()
   const [f, setF] = useState(initial ?? blankEvent())
   const [allDay, setAllDay] = useState(!initial?.start)
@@ -34,22 +34,24 @@ export function EventForm({ open, onClose, initial }: { open: boolean; onClose()
     if (initial) { setF(initial); setAllDay(!initial.start); setErr(''); setPriv(initial.id ? !!initial.private : !isAdmin) }
   }, [initial, isAdmin])
   const up = (p: Partial<ClassEvent>) => setF((x) => ({ ...x, ...p }))
-  // Eigene private Einträge darf jede/r bearbeiten, Klassentermine nur der Admin
-  const ro = f.id ? !(f.private || isAdmin) : false
+  // Eigene Einträge (privat oder für die Klasse) darf man selbst bearbeiten, fremde nur der Admin
+  const mine = !f.id || !!f.private || (!!f.author && !!f.owner && f.owner === uid) // offizielle Termine nur in der Admin-Ansicht
+  const ro = !(mine || isAdmin)
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!f.title.trim()) return setErr('Bitte einen Titel eingeben.')
     if (f.endDate && f.endDate < f.date) return setErr('Das Enddatum liegt vor dem Startdatum.')
     if (!allDay && f.start && f.end && toMin(f.end) <= toMin(f.start)) return setErr('Die Endzeit muss nach der Startzeit liegen.')
-    const isPriv = isAdmin ? priv : true
-    const { private: wasPriv, ...rest } = f
-    const data = { ...rest, title: f.title.trim(), start: allDay ? '' : f.start, end: allDay ? '' : f.end, endDate: f.endDate && f.endDate !== f.date ? f.endDate : '' }
+    const isPriv = mine ? priv : !!f.private
+    const { private: wasPriv, owner: _owner, ...rest } = f
+    const author = isPriv ? '' : (f.author || (isAdmin ? '' : me?.full_name || '')) // in der Admin-Ansicht: offizieller Klassentermin ohne Namen
+    const data = { ...rest, author, title: f.title.trim(), start: allDay ? '' : f.start, end: allDay ? '' : f.end, endDate: f.endDate && f.endDate !== f.date ? f.endDate : '' }
     if (f.id && !!wasPriv !== isPriv) { // zwischen «privat» und «Klasse» verschoben
       if (!(await remove(wasPriv ? 'personal' : 'events', f.id, ''))) return
     }
-    if (await save(isPriv ? 'personal' : 'events', data)) onClose()
+    if (await save(isPriv ? 'personal' : 'events', data, isPriv ? 'Privat gespeichert' : 'Für die Klasse gespeichert')) onClose()
   }
-  const title = f.id ? (ro ? 'Termin' : 'Termin bearbeiten') : (isAdmin ? 'Neuer Termin' : 'Neuer privater Eintrag')
+  const title = f.id ? (ro ? 'Termin' : 'Termin bearbeiten') : 'Neuer Eintrag'
   return (
     <Modal open={open} onClose={onClose} title={title} wide
       footer={ro ? <button className="btn-outline" onClick={onClose}>Schliessen</button> : <>
@@ -59,11 +61,14 @@ export function EventForm({ open, onClose, initial }: { open: boolean; onClose()
       </>}>
       <form id="evform" onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <fieldset disabled={ro} className="contents">
-          {isAdmin && !ro && (
-            <div className="sm:col-span-2"><Segmented<'c' | 'p'> value={priv ? 'p' : 'c'} onChange={(v) => setPriv(v === 'p')}
-              options={[{ id: 'c', label: 'Für die ganze Klasse' }, { id: 'p', label: 'Nur für mich' }]} /></div>
+          {mine && !ro && (
+            <div className="sm:col-span-2">
+              <Segmented<'c' | 'p'> value={priv ? 'p' : 'c'} onChange={(v) => setPriv(v === 'p')}
+                options={[{ id: 'p', label: 'Privat (nur ich)' }, { id: 'c', label: 'Öffentlich (ganze Klasse)' }]} />
+              <p className="muted mt-1.5 flex items-center gap-1.5 text-xs">{priv ? <><Lock size={13} />Nur du siehst diesen Eintrag.</> : <><Users size={13} />Alle in der Klasse sehen diesen Eintrag{!isAdmin ? ' mit deinem Namen' : ''}.</>}</p>
+            </div>
           )}
-          {!isAdmin && !ro && <p className="muted flex items-center gap-1.5 text-xs sm:col-span-2"><Lock size={13} />Nur du siehst diesen Eintrag.</p>}
+          {f.author && !f.private && <p className="muted text-xs sm:col-span-2">Eingetragen von {f.author}</p>}
           <Field label="Titel" className="sm:col-span-2"><input className="input" value={f.title} onChange={(e) => up({ title: e.target.value })} placeholder="z. B. Englisch-Präsentation" /></Field>
           <Field label="Kategorie">
             <select className="input" value={f.category} onChange={(e) => { const c = e.target.value as ClassEvent['category']; up({ category: c, color: catOf(c).color }) }}>

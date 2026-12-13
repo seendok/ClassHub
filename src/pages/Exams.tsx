@@ -5,7 +5,7 @@ import { countdownParts, diffDays, fmt, isoWeek, nowHM, todayISO, weekdayName } 
 import { catOf, type ClassEvent } from '../lib/types'
 import { useStore } from '../lib/store'
 import { EventForm, blankEvent } from '../components/forms'
-import { Empty, ExportButtons, PageHeader, Segmented, Stat } from '../components/ui'
+import { Clamp, Empty, ExportButtons, PageHeader, Segmented, Stat } from '../components/ui'
 import { useNow, upcomingExams } from './Dashboard'
 
 export default function Exams() {
@@ -63,7 +63,8 @@ export default function Exams() {
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{e.title}</p>
                 <p className="muted text-sm">{weekdayName(e.date)} · KW {isoWeek(e.date)} · {e.start ? `${e.start} Uhr` : 'gemäss Stundenplan'}{e.subject ? ` · ${e.subject}` : ''}</p>
-                {e.description && <p className="muted mt-0.5 text-xs">{e.description}</p>}
+                {e.description && <Clamp text={e.description} className="muted mt-0.5 block text-xs" />}
+                {e.author && <p className="muted mt-0.5 text-xs">Eingetragen von {e.author}</p>}
               </div>
               <span className={`chip ${dd < 0 ? 'bg-slate-100 text-slate-500 dark:bg-navy-800' : dd <= 7 ? 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-200' : 'bg-navy-50 text-navy-700 dark:bg-navy-800 dark:text-navy-200'}`}>
                 {dd < 0 ? 'vorbei' : dd === 0 ? 'heute' : dd === 1 ? 'morgen' : `in ${dd} Tagen`}

@@ -3,7 +3,7 @@ import { BellRing, CalendarDays, CalendarRange, ChevronRight, Clock, GraduationC
 import { useData, lessonsOn, freeDay } from '../lib/data'
 import { countdownParts, diffDays, fmt, fmtLong, fmtShort, isoWeek, nowHM, todayISO, weekdayName, zurichHour } from '../lib/dates'
 import { catOf, holOf } from '../lib/types'
-import { Dot, Empty } from '../components/ui'
+import { Clamp, Dot, Empty, shortRoom } from '../components/ui'
 import { useStore } from '../lib/store'
 import { go } from '../App'
 
@@ -110,14 +110,16 @@ export default function Dashboard() {
         <Panel title="Nächste Prüfungen" link="pruefungen" linkLabel="Alle">
           {exams.length === 0 ? <Empty icon={<GraduationCap size={20} />} title="Keine Prüfungen geplant" /> :
             <ul className="space-y-1.5">{exams.slice(0, 5).map((e) => (
-              <Row key={e.id} color={e.color || catOf('pruefung').color} title={e.title} meta={`${fmtShort(e.date)} · in ${diffDays(today, e.date)} T.`} sub={[e.subject, e.start ? e.start + ' Uhr' : 'gemäss Stundenplan'].filter(Boolean).join(' · ')} />
+              <Row key={e.id} color={e.color || catOf('pruefung').color} title={e.title} meta={`${fmtShort(e.date)} · in ${diffDays(today, e.date)} T.`} sub={[e.subject, e.start ? e.start + ' Uhr' : 'gemäss Stundenplan'].filter(Boolean).join(' · ')} desc={e.description} tag={e.private ? 'privat' : undefined} />
             ))}</ul>}
         </Panel>
 
         <Panel title="Wichtige Termine" link="kalender" linkLabel="Kalender">
           {otherEvents.length === 0 ? <Empty icon={<CalendarDays size={20} />} title="Keine weiteren Termine" /> :
             <ul className="space-y-1.5">{otherEvents.map((e) => (
-              <Row key={e.id} color={e.color || catOf(e.category).color} title={e.title} meta={fmtShort(e.date)} sub={[e.start && `${e.start}${e.end ? '–' + e.end : ''}`, e.room].filter(Boolean).join(' · ')} />
+              <Row key={e.id} color={e.color || catOf(e.category).color} title={e.title} meta={fmtShort(e.date)} tag={e.private ? 'privat' : undefined}
+                sub={[e.start && `${e.start}${e.end ? '–' + e.end : ''}`, shortRoom(e.room), e.author && `von ${e.author}`].filter(Boolean).join(' · ')}
+                desc={[e.description, e.room && e.room !== shortRoom(e.room) ? `Ort: ${e.room}` : ''].filter(Boolean).join(' ')} />
             ))}</ul>}
         </Panel>
 
@@ -182,13 +184,14 @@ function Panel({ title, link, linkLabel, children }: { title: string; link?: str
     </div>
   )
 }
-function Row({ color, title, meta, sub, live }: { color: string; title: string; meta: string; sub?: string; live?: boolean }) {
+function Row({ color, title, meta, sub, live, desc, tag }: { color: string; title: string; meta: string; sub?: string; live?: boolean; desc?: string; tag?: string }) {
   return (
     <li className={`flex items-start gap-3 rounded-xl px-2 py-2 ${live ? 'bg-navy-50 dark:bg-navy-800' : ''}`}>
       <span className="mt-1.5"><Dot color={color} /></span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{title}{live && <span className="chip ml-2 bg-navy-600 text-white">jetzt</span>}</p>
+        <p className="truncate text-sm font-medium">{title}{live && <span className="chip ml-2 bg-navy-600 text-white">jetzt</span>}{tag && <span className="chip ml-2 bg-slate-100 text-slate-600 dark:bg-navy-800 dark:text-slate-300">{tag}</span>}</p>
         {sub && <p className="muted flex items-center gap-1 truncate text-xs">{sub.includes('Zi.') && <MapPin size={12} />}{sub}</p>}
+        {desc && <Clamp text={desc} className="muted mt-0.5 block text-xs leading-relaxed" />}
       </div>
       <span className="muted shrink-0 text-xs tabular-nums">{meta}</span>
     </li>

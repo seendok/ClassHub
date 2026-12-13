@@ -7,7 +7,8 @@ Klassenplattform der THS 1c (Benedict-Schule Zürich): Dashboard, Kalender, Stun
 | | Alle | Admin (Besar Djelili) | Nur die Person selbst |
 |---|---|---|---|
 | Prüfungen, Kalender, Stundenplan, Ferien | lesen | lesen + ändern | |
-| Meine Einträge (Präsi, Abgaben …) | | | ✓ |
+| Öffentliche Einträge (für die Klasse) | lesen, eigene ändern | alle ändern | |
+| Private Einträge | | | ✓ |
 | Noten / Notenrechner | | | ✓ |
 | Absenzen | | alle | eigene |
 

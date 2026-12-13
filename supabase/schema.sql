@@ -44,18 +44,27 @@ begin
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "lesen" on public.%I', t);
     execute format('drop policy if exists "schreiben" on public.%I', t);
+    execute format('drop policy if exists "anlegen" on public.%I', t);
+    execute format('drop policy if exists "ändern" on public.%I', t);
+    execute format('drop policy if exists "löschen" on public.%I', t);
   end loop;
 end $$;
 
--- Klassendaten: alle Angemeldeten lesen, nur der Admin schreibt
+-- Klassendaten: alle Angemeldeten lesen, nur der Admin schreibt (Ferien, Stundenplan)
 do $$
 declare t text;
 begin
-  foreach t in array array['events','holidays','lessons'] loop
+  foreach t in array array['holidays','lessons'] loop
     execute format('create policy "lesen" on public.%I for select to authenticated using (true)', t);
     execute format('create policy "schreiben" on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
   end loop;
 end $$;
+
+-- Termine: alle lesen; alle dürfen öffentliche Einträge erstellen und die eigenen ändern, der Admin alle
+create policy "lesen" on public.events for select to authenticated using (true);
+create policy "anlegen" on public.events for insert to authenticated with check (owner = auth.uid() or public.is_admin());
+create policy "ändern" on public.events for update to authenticated using (owner = auth.uid() or public.is_admin()) with check (owner = auth.uid() or public.is_admin());
+create policy "löschen" on public.events for delete to authenticated using (owner = auth.uid() or public.is_admin());
 
 -- Absenzen: jede/r sieht und bearbeitet nur die eigenen, der Admin alle
 create policy "lesen" on public.absences for select to authenticated
@@ -69,6 +78,11 @@ create policy "lesen" on public.grades for select to authenticated using (owner 
 create policy "schreiben" on public.grades for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
 create policy "lesen" on public.personal for select to authenticated using (owner = auth.uid());
 create policy "schreiben" on public.personal for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+
+-- Rechte für die Schnittstelle (nötig, falls das Projekt Tabellen nicht automatisch freigibt)
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant execute on function public.is_admin() to authenticated, service_role;
 
 -- Ohne Anmeldung: kein Zugriff auf irgendetwas
 revoke all on public.events, public.holidays, public.lessons, public.absences, public.grades, public.personal, public.profiles from anon;

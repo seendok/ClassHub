@@ -68,7 +68,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
   return (
     <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-navy-800" role="tablist">
       {options.map((o) => (
-        <button key={o.id} role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)}
+        <button key={o.id} type="button" role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)}
           className={`min-h-[34px] rounded-lg px-3 text-sm font-medium transition ${value === o.id ? 'bg-white text-navy-800 shadow-sm dark:bg-navy-600 dark:text-white' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'}`}>
           {o.label}
         </button>
@@ -114,3 +114,22 @@ export function ReadOnlyNote({ text = 'Nur Administratoren können hier Änderun
 export function Logo({ className = 'h-10 w-10' }: { className?: string }) {
   return <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ClassHub" className={`shrink-0 rounded-[22%] ${className}`} draggable={false} />
 }
+
+/** Text auf `words` Wörter kürzen, mit klickbarem «mehr» / «weniger» */
+export function Clamp({ text, words = 10, className = '' }: { text?: string; words?: number; className?: string }) {
+  const [open, setOpen] = useState(false)
+  const t = (text || '').trim()
+  if (!t) return null
+  const parts = t.split(/\s+/)
+  if (parts.length <= words) return <span className={className}>{t}</span>
+  const toggle = (e: React.SyntheticEvent) => { e.stopPropagation(); e.preventDefault(); setOpen(!open) }
+  return (
+    <span className={className}>
+      {open ? t : parts.slice(0, words).join(' ') + ' …'}{' '}
+      <span role="button" tabIndex={0} aria-expanded={open} onClick={toggle} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && toggle(e)}
+        className="cursor-pointer whitespace-nowrap font-medium text-navy-600 hover:underline dark:text-navy-300">{open ? 'weniger' : 'mehr'}</span>
+    </span>
+  )
+}
+/** «PH Zürich, Gebäude LAC, 6. Stock» → «PH Zürich» */
+export const shortRoom = (r?: string) => (r || '').split(/[,(]/)[0].trim()

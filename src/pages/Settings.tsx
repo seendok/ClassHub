@@ -51,10 +51,11 @@ export default function SettingsPage() {
         <section className="card p-5">
           <h2 className="font-semibold">Wer sieht was?</h2>
           <ul className="muted mt-2 list-disc space-y-1 pl-5 text-sm">
-            <li><b>Alle</b> sehen Klassentermine, Prüfungen, Stundenplan und Ferien.</li>
-            <li><b>Nur du</b> siehst deine Einträge unter «Meine Einträge» und deine Noten – auch der Admin nicht.</li>
+            <li><b>Alle</b> sehen Klassentermine, Prüfungen, Stundenplan, Ferien und öffentliche Einträge (mit dem Namen der Person, die sie erstellt hat).</li>
+            <li><b>Nur du</b> siehst deine privaten Einträge und deine Noten – auch der Admin nicht.</li>
             <li><b>Du und der Admin</b> sehen deine Absenzen.</li>
-            <li><b>Nur der Admin</b> (Besar Djelili) ändert Klassentermine, Prüfungen, Stundenplan und Ferien.</li>
+            <li>Öffentliche Einträge ändern kann die Person, die sie erstellt hat, und der Admin.</li>
+            <li><b>Nur der Admin</b> (Besar Djelili) ändert Prüfungsplan, Stundenplan und Ferien.</li>
           </ul>
         </section>
 

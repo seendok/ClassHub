@@ -69,7 +69,7 @@ export default function CalendarPage() {
           <ExportButtons filename="THS1c-Kalender" sheets={[{ name: 'Termine', rows: exportRows }, { name: 'Ferien', rows: data.holidays.map((h) => ({ Von: fmt(h.start), Bis: fmt(h.end), Bezeichnung: h.title, Bemerkung: h.note })) }]}
             ics={() => toICS([...data.events.map((e) => ({ uid: e.id, title: e.title, date: e.date, endDate: e.endDate, start: e.start, end: e.end, location: e.room, description: [e.subject, e.teacher, e.description].filter(Boolean).join('\n') })),
               ...data.holidays.map((h) => ({ uid: 'h' + h.id, title: h.title, date: h.start, endDate: h.end, description: h.note }))])} />
-          <button className="btn-primary" onClick={() => add(cur)}><Plus size={16} />{isAdmin ? 'Termin' : 'Eigener Eintrag'}</button>
+          <button className="btn-primary" onClick={() => add(cur)}><Plus size={16} />Eintrag</button>
         </>} />
 
       <div className="card mb-4 flex flex-wrap items-center gap-2 p-3 md:gap-3">

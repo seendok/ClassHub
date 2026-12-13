@@ -27,6 +27,8 @@ export interface ClassEvent {
   category: Category
   color: string
   private?: boolean // nur für mich sichtbar (Tabelle personal)
+  owner?: string | null // Konto, das den Eintrag erstellt hat
+  author?: string // Name, wenn ein/e Schüler/in für die Klasse postet
 }
 
 export type HolidayType = 'schulferien' | 'feiertag' | 'frei' | 'semesterferien' | 'veranstaltung'
