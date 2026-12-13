@@ -65,3 +65,29 @@ describe('Login-Namen', () => {
     expect(toUsername('BESAR.DJELILI')).toBe('besar.djelili')
   })
 })
+
+import { daySchedule, statusAt } from './breaks'
+import type { Occ } from './data'
+const L = (title: string, start: string, end: string) => ({ key: title + start, kind: 'lesson', title, subtitle: '', date: '2026-12-15', start, end, color: '', category: 'lektion', ref: {} as never }) as Occ
+describe('Pausen', () => {
+  const tue = [L('BF', '08:15', '09:00'), L('BF', '09:10', '09:55'), L('KE', '10:15', '11:00'), L('KE', '11:10', '11:55'), L('KE', '13:00', '13:45')]
+  it('Pausen = Lücken zwischen Lektionen', () => {
+    const s = daySchedule(tue, 2).filter((x) => x.kind !== 'lesson').map((x) => `${x.kind} ${x.start}-${x.end}`)
+    expect(s).toEqual(['pause 09:00-09:10', 'pause 09:55-10:15', 'pause 11:00-11:10', 'mittag 11:55-13:00'])
+  })
+  it('Mittagspause nur Di/Mi', () => {
+    expect(daySchedule(tue, 5).some((x) => x.kind === 'mittag')).toBe(false)
+  })
+  it('keine Pause bei SOL', () => {
+    const thu = [L('SOL · Selbstorganisiertes Lernen', '10:15', '11:00'), L('SOL · Selbstorganisiertes Lernen', '11:10', '11:55'), L('BT', '13:00', '13:45'), L('BT', '13:55', '14:40')]
+    const s = daySchedule(thu, 4).filter((x) => x.kind !== 'lesson').map((x) => `${x.start}-${x.end}`)
+    expect(s).toEqual(['13:45-13:55'])
+  })
+  it('Status', () => {
+    const s = daySchedule(tue, 2)
+    expect(statusAt(s, 8 * 60).state).toBe('before')
+    const st = statusAt(s, 9 * 60 + 5)
+    expect(st.state === 'now' && st.slot.kind).toBe('pause')
+    expect(statusAt(s, 14 * 60).state).toBe('done')
+  })
+})

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { CalendarRange, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { CalendarRange, ChevronLeft, ChevronRight, Coffee, Plus, Utensils } from 'lucide-react'
+import { daySchedule, durationMin } from '../lib/breaks'
 import { useData, lessonsOn, freeDay, type Occ } from '../lib/data'
 import { addDays, fmt, fmtShort, isoWeek, isoWeekday, startOfWeek, todayISO, toMin, WD_LONG } from '../lib/dates'
 import type { Lesson } from '../lib/types'
@@ -106,7 +107,16 @@ function DayCol({ d, list, card, holidays, today, head }: { d: string; list: Occ
     <div className={`rounded-2xl p-2 ${d === today ? 'bg-navy-50 dark:bg-navy-800/50' : 'bg-slate-100/70 dark:bg-navy-900/50'}`}>
       {head && <p className="px-1 pb-2 text-sm font-semibold">{WD_LONG[isoWeekday(d) - 1]} <span className="muted font-normal">{fmtShort(d)}</span></p>}
       {free && <p className="mb-2 rounded-xl bg-amber-100 px-2.5 py-2 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">{free.title}</p>}
-      <div className="space-y-2">{list.map(card)}</div>
+      <div className="space-y-2">
+        {[...list.map((o) => ({ t: toMin(o.start), o })), ...daySchedule(list, isoWeekday(d)).filter((x) => x.kind !== 'lesson').map((p) => ({ t: toMin(p.start) + 0.5, p }))]
+          .sort((a, b) => a.t - b.t)
+          .map((x) => 'o' in x ? card(x.o) : (
+            <div key={'p' + x.p.start} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-dashed border-slate-300 px-2.5 py-1 text-[11px] text-slate-500 dark:border-navy-700 dark:text-slate-400">
+              <span className="flex items-center gap-1.5 whitespace-nowrap font-medium">{x.p.kind === 'mittag' ? <Utensils size={12} /> : <Coffee size={12} />}{x.p.title} · {durationMin(x.p)}′</span>
+              <span className="ml-auto whitespace-nowrap tabular-nums">{x.p.start}–{x.p.end}</span>
+            </div>
+          ))}
+      </div>
       {!list.length && !free && <p className="muted px-1 py-4 text-center text-xs">Keine Lektionen</p>}
     </div>
   )

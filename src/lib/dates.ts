@@ -72,3 +72,12 @@ export function countdownParts(targetIso: string, targetHM: string | undefined, 
   const m = Math.max(0, mins)
   return { days: Math.floor(m / 1440), hours: Math.floor((m % 1440) / 60), minutes: m % 60, calendarDays: days }
 }
+/** Minuten seit Mitternacht in Zürich, mit Sekundenanteil */
+export function zurichMinutes(now = new Date()): number {
+  const [h, m, s] = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+    .format(now).split(':').map(Number)
+  return (h % 24) * 60 + m + s / 60
+}
+export function clockHMS(now = new Date()): string {
+  return new Intl.DateTimeFormat('de-CH', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now)
+}

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BellRing, CalendarDays, CalendarRange, ChevronRight, Clock, GraduationCap, MapPin, UserX } from 'lucide-react'
+import { BellRing, CalendarDays, CalendarRange, ChevronRight, Clock, Coffee, GraduationCap, MapPin, UserX, Utensils } from 'lucide-react'
 import { useData, lessonsOn, freeDay } from '../lib/data'
 import { countdownParts, diffDays, fmt, fmtLong, fmtShort, isoWeek, nowHM, todayISO, weekdayName, zurichHour } from '../lib/dates'
 import { catOf, holOf } from '../lib/types'
 import { Clamp, Dot, Empty, shortRoom } from '../components/ui'
 import { useStore } from '../lib/store'
+import { daySchedule, durationMin, fmtMin, statusAt, type Slot } from '../lib/breaks'
+import { clockHMS, isoWeekday, toMin, zurichMinutes } from '../lib/dates'
 import { go } from '../App'
 
 export function useNow(ms = 30000) {
@@ -31,6 +33,8 @@ export default function Dashboard() {
   const soon = exams.filter((e) => diffDays(today, e.date) <= reminder)
   const otherEvents = d.events.filter((e) => e.category !== 'pruefung' && (e.endDate || e.date) >= today).slice(0, 5)
   const todayLessons = lessonsOn(d.lessons, d.holidays, today)
+  const slots = useMemo(() => daySchedule(todayLessons, isoWeekday(today)), [d.lessons, d.holidays, today]) // eslint-disable-line
+  const nowMin = zurichMinutes(now)
   const todayEvents = d.events.filter((e) => today >= e.date && today <= (e.endDate || e.date))
   const free = freeDay(d.holidays, today)
   const hols = d.holidays.filter((h) => h.end >= today && h.type !== 'veranstaltung').slice(0, 4)
@@ -51,6 +55,7 @@ export default function Dashboard() {
               {free ? `Heute ist unterrichtsfrei: ${free.title}.` : todayLessons.length ? `Heute stehen ${todayLessons.length} Lektionen auf dem Plan.` : 'Für heute sind keine Lektionen eingetragen.'}
               {exams.length ? ` ${exams.length} Prüfungen stehen noch an.` : ''}
             </p>
+            <LiveNow slots={slots} />
           </div>
           <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
@@ -103,7 +108,9 @@ export default function Dashboard() {
             ? <Empty icon={<Clock size={20} />} title="Keine Lektionen heute" text="Lektionen erscheinen hier, sobald der Stundenplan erfasst ist." />
             : <ul className="space-y-1.5">
               {todayEvents.map((e) => <Row key={e.id} color={e.color || catOf(e.category).color} title={e.title} meta={e.start ? `${e.start}${e.end ? '–' + e.end : ''}` : 'ganztägig'} sub={e.room} />)}
-              {todayLessons.map((l) => <Row key={l.key} color={l.color} title={l.title} meta={`${l.start}–${l.end}`} sub={l.subtitle} live={hm >= (l.start || '') && hm < (l.end || '')} />)}
+              {slots.map((sl) => sl.kind === 'lesson'
+                ? <Row key={sl.occ!.key} color={sl.occ!.color} title={sl.title} meta={`${sl.start}–${sl.end}`} sub={sl.occ!.subtitle} live={nowMin >= toMin(sl.start) && nowMin < toMin(sl.end)} done={nowMin >= toMin(sl.end)} />
+                : <PauseRow key={'p' + sl.start} slot={sl} live={nowMin >= toMin(sl.start) && nowMin < toMin(sl.end)} done={nowMin >= toMin(sl.end)} />)}
             </ul>}
         </Panel>
 
@@ -184,9 +191,9 @@ function Panel({ title, link, linkLabel, children }: { title: string; link?: str
     </div>
   )
 }
-function Row({ color, title, meta, sub, live, desc, tag }: { color: string; title: string; meta: string; sub?: string; live?: boolean; desc?: string; tag?: string }) {
+function Row({ color, title, meta, sub, live, desc, tag, done }: { color: string; title: string; meta: string; sub?: string; live?: boolean; desc?: string; tag?: string; done?: boolean }) {
   return (
-    <li className={`flex items-start gap-3 rounded-xl px-2 py-2 ${live ? 'bg-navy-50 dark:bg-navy-800' : ''}`}>
+    <li className={`flex items-start gap-3 rounded-xl px-2 py-2 ${live ? 'bg-navy-50 ring-1 ring-navy-200 dark:bg-navy-800 dark:ring-navy-600' : ''} ${done ? 'opacity-45' : ''}`}>
       <span className="mt-1.5"><Dot color={color} /></span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{title}{live && <span className="chip ml-2 bg-navy-600 text-white">jetzt</span>}{tag && <span className="chip ml-2 bg-slate-100 text-slate-600 dark:bg-navy-800 dark:text-slate-300">{tag}</span>}</p>
@@ -199,4 +206,49 @@ function Row({ color, title, meta, sub, live, desc, tag }: { color: string; titl
 }
 function Mini({ label, value, color }: { label: string; value: number; color?: string }) {
   return <div className="rounded-xl bg-slate-50 py-3 dark:bg-navy-800"><p className="text-2xl font-semibold tabular-nums" style={color ? { color } : undefined}>{value}</p><p className="muted text-xs">{label}</p></div>
+}
+
+function PauseRow({ slot, live, done }: { slot: Slot; live: boolean; done: boolean }) {
+  const lunch = slot.kind === 'mittag'
+  return (
+    <li className={`flex items-center gap-3 rounded-xl border border-dashed px-2 py-1.5 text-xs ${live ? 'border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-100' : 'border-slate-200 text-slate-500 dark:border-navy-700 dark:text-slate-400'} ${done ? 'opacity-45' : ''}`}>
+      {lunch ? <Utensils size={14} className="ml-0.5 shrink-0" /> : <Coffee size={14} className="ml-0.5 shrink-0" />}
+      <span className="flex-1 font-medium">{slot.title} · {durationMin(slot)} Min.{live && <span className="chip ml-2 bg-amber-400 text-amber-950">jetzt</span>}</span>
+      <span className="tabular-nums">{slot.start}–{slot.end}</span>
+    </li>
+  )
+}
+
+/** Live-Uhr mit «Jetzt läuft» und «Als Nächstes» – tickt jede Sekunde */
+function LiveNow({ slots }: { slots: Slot[] }) {
+  const now = useNow(1000)
+  const st = statusAt(slots, zurichMinutes(now))
+  const label = (s: Slot) => s.kind === 'lesson' ? s.title : s.title
+  let main = '', sub = '', progress: number | null = null, tone = 'navy'
+  if (st.state === 'before') { main = `Unterricht beginnt um ${st.next.start}`; sub = `in ${fmtMin(st.inMin)} · ${label(st.next)}` }
+  else if (st.state === 'now') {
+    const isBreak = st.slot.kind !== 'lesson'
+    tone = isBreak ? 'amber' : 'navy'
+    main = isBreak ? `${st.slot.title} bis ${st.slot.end}` : `${st.slot.title}`
+    sub = `noch ${fmtMin(st.leftMin)}${!isBreak ? ` · bis ${st.slot.end}` : ''}${st.next ? ` · danach ${st.next.kind === 'lesson' ? st.next.title : st.next.title}` : ' · danach Schluss'}`
+    progress = st.progress
+  } else if (st.state === 'gap') { main = `Frei bis ${st.next.start}`; sub = `danach ${label(st.next)}` }
+  else if (st.state === 'done') { main = 'Schluss für heute'; sub = `letzte Lektion bis ${st.last.end}` }
+  return (
+    <div className={`mt-5 rounded-2xl p-4 ${tone === 'amber' ? 'bg-amber-50 dark:bg-amber-900/25' : 'bg-slate-50 dark:bg-navy-800/60'}`}>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="min-w-0">
+          <p className="muted text-xs font-medium">{st.state === 'now' ? (st.slot.kind === 'lesson' ? 'Jetzt läuft' : 'Jetzt') : st.state === 'none' ? 'Heute' : 'Als Nächstes'}</p>
+          <p className="font-semibold leading-snug">{st.state === 'none' ? 'Kein Unterricht' : main}</p>
+          {sub && <p className="muted text-xs">{sub}</p>}
+        </div>
+        <p className="order-first shrink-0 text-3xl font-semibold tabular-nums tracking-tight sm:order-none md:text-4xl" aria-label="Aktuelle Uhrzeit">{clockHMS(now)}</p>
+      </div>
+      {progress !== null && (
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-navy-700">
+          <div className={`h-full rounded-full ${tone === 'amber' ? 'bg-amber-500' : 'bg-navy-600 dark:bg-navy-300'}`} style={{ width: `${Math.min(100, progress * 100)}%` }} />
+        </div>
+      )}
+    </div>
+  )
 }
