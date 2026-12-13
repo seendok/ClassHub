@@ -86,6 +86,10 @@ export interface Absence {
 export const HKBS = ['A', 'B', 'C', 'D', 'E', 'F'] as const
 /** Französisch (KF) zählt nicht zu einem HKB, sondern zum Wahlpflichtbereich */
 export const WPB = 'WPB'
+/** Teilbereiche pro Fach (Dropdown im Notenformular) */
+export const TEILBEREICHE: Record<string, string[]> = {
+  BF: ['Rechnungswesen', 'Verträge', 'Sonstiges'],
+}
 export const areaOfSubject = (subject?: string) => (subject === 'KF' ? WPB : '')
 /** Fächer (Lernbereiche) gemäss Stundenplan */
 export const FAECHER = [
@@ -101,6 +105,7 @@ export interface Grade {
   label: string
   hkb: string // '' = keinem HKB zugeordnet
   subject?: string // Fach, z. B. 'KD'; '' = keinem Fach zugeordnet
+  part?: string // Teilbereich, z. B. 'Rechnungswesen' bei BF
   grade: number
   weight: number
   date: string
