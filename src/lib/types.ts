@@ -98,6 +98,7 @@ export const FAECHER = [
   { id: 'KD', name: 'Kommunikation Deutsch', color: '#7c3aed' },
   { id: 'KE', name: 'Kommunikation Englisch', color: '#0d9488' },
   { id: 'KF', name: 'Kommunikation Französisch', color: '#db2777' },
+  { id: 'TE', name: 'Trainingseinheiten', color: '#ca8a04' },
   { id: 'Sport', name: 'Sport', color: '#16a34a' },
 ] as const
 export interface Grade {

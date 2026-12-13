@@ -210,7 +210,7 @@ function GradeForm({ initial, onClose }: { initial: Partial<Grade> | null; onClo
         <Field label="Bezeichnung der Prüfung / Leistung" className="col-span-2"><input className="input" value={g.label || ''} onChange={(e) => {
           const label = e.target.value
           // Fach aus der Bezeichnung erkennen, z. B. «KD · 3. Prüfung»
-          const m = /\b(BF|BT|KD|KE|KF)\b/.exec(label.toUpperCase())
+          const m = /\b(BF|BT|KD|KE|KF|TE)\b/.exec(label.toUpperCase())
           up({ label, ...(m && !g.subject ? { subject: m[1], ...(m[1] === 'KF' ? { hkb: WPB } : {}) } : {}) })
         }} placeholder="z. B. KD · 3. Prüfung" /></Field>
         <Field label="Fach"><select className="input" value={g.subject || ''} onChange={(e) => {
