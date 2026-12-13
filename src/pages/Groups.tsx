@@ -1,23 +1,33 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Pencil, Plus, Shuffle, Trash2, Users, X } from 'lucide-react'
+import { CheckCircle2, Pencil, Plus, RotateCcw, Shuffle, Trash2, Users, X } from 'lucide-react'
 import { useData } from '../lib/data'
 import { useStore, useWriter } from '../lib/store'
 import { diffDays, fmt, isoWeek, todayISO, weekdayName } from '../lib/dates'
-import { FAECHER, type GroupWork, type Member, type WorkGroup } from '../lib/types'
+import { FAECHER, type GroupDone, type GroupWork, type Member, type WorkGroup } from '../lib/types'
 import { Clamp, DeleteButton, Empty, ExportButtons, Field, Modal, PageHeader, Segmented } from '../components/ui'
 
 export const myGroup = (w: GroupWork, uid: string | null) => w.groups.find((g) => g.members.some((m) => m.id === uid))
+export const doneId = (workId: string, group: string) => `${workId}__${group}`.replace(/[^A-Za-z0-9_-]/g, '_')
+export const doneOf = (done: GroupDone[], w: GroupWork, g: WorkGroup) => done.find((d) => d.workId === w.id && d.group === g.name)
+export const allDone = (done: GroupDone[], w: GroupWork) => w.groups.length > 0 && w.groups.every((g) => doneOf(done, w, g))
 
 export default function Groups() {
-  const { groupWorks } = useData()
-  const { isAdmin, uid } = useStore()
+  const { groupWorks, groupDone } = useData()
+  const { isAdmin, uid, me } = useStore()
+  const { save, remove } = useWriter()
+  const [armed, setArmed] = useState<string | null>(null)
+  useEffect(() => { if (armed) { const t = setTimeout(() => setArmed(null), 3500); return () => clearTimeout(t) } }, [armed])
+  const markDone = async (w: GroupWork, g: WorkGroup) => {
+    if (await save('group_done', { id: doneId(w.id, g.name), workId: w.id, group: g.name, by: me?.full_name || '', at: new Date().toISOString() }, `${g.name} ist erledigt`)) setArmed(null)
+  }
   const today = todayISO()
   const [tab, setTab] = useState<'next' | 'past'>('next')
   const [onlyMine, setOnlyMine] = useState(false)
   const [edit, setEdit] = useState<Partial<GroupWork> | null>(null)
 
   const list = groupWorks
-    .filter((w) => (tab === 'next' ? !w.date || w.date >= today : w.date && w.date < today))
+    // Erledigt (alle Gruppen fertig) oder Datum vorbei → «Vergangen»
+    .filter((w) => { const past = allDone(groupDone, w) || (!!w.date && w.date < today); return tab === 'next' ? !past : past })
     .filter((w) => !onlyMine || myGroup(w, uid))
   if (tab === 'past') list.reverse()
 
@@ -60,7 +70,8 @@ export default function Groups() {
                 {dd !== null && dd >= 0 && <span className={`chip ${dd <= 7 ? 'bg-brand-100 text-brand-700 dark:bg-brand-700 dark:text-white' : 'bg-slate-100 text-slate-600 dark:bg-ink-800 dark:text-slate-300'}`}>{dd === 0 ? 'heute' : dd === 1 ? 'morgen' : `in ${dd} Tagen`}</span>}
                 {isAdmin && <button className="btn-ghost !min-h-[36px] !px-2" onClick={() => setEdit(w)} aria-label="Bearbeiten"><Pencil size={16} /></button>}
               </div>
-              {mine && (
+              {allDone(groupDone, w) && <p className="mt-3 flex items-center gap-2 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-800 dark:bg-green-900/30 dark:text-green-200"><CheckCircle2 size={16} />Alle Gruppen sind fertig.</p>}
+              {mine && !doneOf(groupDone, w, mine) && (
                 <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800 dark:bg-brand-700/30 dark:text-brand-100">
                   Du bist in <b>{mine.name}</b>{mine.topic ? <> · Thema: <b>{mine.topic}</b></> : null}
                 </p>
@@ -68,17 +79,31 @@ export default function Groups() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {w.groups.map((g) => {
                   const isMine = g === mine
+                  const done = doneOf(groupDone, w, g)
+                  const key = doneId(w.id, g.name)
+                  const canMark = isMine || isAdmin
                   return (
-                    <div key={g.name} className={`rounded-xl border p-3 ${isMine ? 'border-brand-400 bg-brand-50/60 ring-1 ring-brand-300 dark:border-brand-500 dark:bg-brand-700/20 dark:ring-brand-600' : 'border-slate-200 dark:border-ink-700'}`}>
+                    <div key={g.name} className={`flex flex-col rounded-xl border p-3 ${done ? 'border-green-200 bg-green-50/50 opacity-70 dark:border-green-900 dark:bg-green-900/10' : isMine ? 'border-brand-400 bg-brand-50/60 ring-1 ring-brand-300 dark:border-brand-500 dark:bg-brand-700/20 dark:ring-brand-600' : 'border-slate-200 dark:border-ink-700'}`}>
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold">{g.name}</p>
-                        {isMine && <span className="chip bg-brand-600 text-white">Deine Gruppe</span>}
+                        <p className={`font-semibold ${done ? 'line-through' : ''}`}>{g.name}</p>
+                        {done ? <span className="chip bg-green-600 text-white"><CheckCircle2 size={11} />Erledigt</span>
+                          : isMine && <span className="chip bg-brand-600 text-white">Deine Gruppe</span>}
                       </div>
                       {g.topic && <p className="muted text-xs">Thema: {g.topic}</p>}
                       <ul className="mt-2 space-y-0.5 text-sm">
                         {g.members.map((m) => <li key={m.id} className={m.id === uid ? 'font-semibold' : ''}>{m.name}</li>)}
                         {!g.members.length && <li className="muted text-xs">noch niemand</li>}
                       </ul>
+                      {done && <p className="muted mt-2 text-xs">Erledigt{done.by ? ` von ${done.by}` : ''} am {fmt(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich' }).format(new Date(done.at)))}</p>}
+                      {canMark && (
+                        <div className="mt-auto pt-3">
+                          {done
+                            ? <button className="btn-ghost !min-h-[34px] w-full text-xs" onClick={() => remove('group_done', key, 'Wieder offen')}><RotateCcw size={14} />Rückgängig</button>
+                            : armed === key
+                              ? <button className="btn !min-h-[38px] w-full bg-green-600 text-white hover:bg-green-500" onClick={() => markDone(w, g)}><CheckCircle2 size={16} />Wirklich abschliessen?</button>
+                              : <button className="btn-outline !min-h-[38px] w-full" onClick={() => setArmed(key)}><CheckCircle2 size={16} />Erledigt</button>}
+                        </div>
+                      )}
                     </div>
                   )
                 })}

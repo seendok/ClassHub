@@ -1,14 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useCol, useStore } from './store'
 import { backend, type Profile as AccountProfile } from './backend'
-import type { Absence, ClassEvent, ClassInfo, Grade, GroupWork, Holiday, Lesson, Profile, Student } from './types'
+import type { Absence, ClassEvent, ClassInfo, Grade, GroupDone, GroupWork, Holiday, Lesson, Post, Profile, Student } from './types'
 import { catOf, holOf } from './types'
 import { addDays, inRange, isoWeekday, toMin } from './dates'
 
 interface Data {
   events: ClassEvent[] // Klassentermine + eigene private Einträge
   holidays: Holiday[]; lessons: Lesson[]; students: Student[]; absences: Absence[]
-  grades: Grade[]; profile: Profile; groupWorks: GroupWork[]; classInfo: ClassInfo; accounts: AccountProfile[]; loading: boolean; stale: boolean
+  grades: Grade[]; profile: Profile; groupWorks: GroupWork[]; classInfo: ClassInfo;
+  posts: Post[]; pinned: Set<string>; groupDone: GroupDone[]; accounts: AccountProfile[]; loading: boolean; stale: boolean
 }
 const DataCtx = createContext<Data>(null as unknown as Data)
 export const useData = () => useContext(DataCtx)
@@ -28,12 +29,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const gr = useCol<Grade>('grades')
   const gw = useCol<GroupWork>('groups')
   const ci = useCol<ClassInfo>('classinfo')
+  const po = useCol<Post>('posts')
+  const pi = useCol<{ id: string }>('pins')
+  const gd = useCol<GroupDone>('group_done')
   const [accounts, setAccounts] = useState<AccountProfile[]>([])
   useEffect(() => { if (realAdmin && uid) backend.listProfiles().then(setAccounts).catch(() => {}) }, [realAdmin, uid])
 
   const value = useMemo<Data>(() => ({
     // Persönliche Klassentermine (z. B. Coaching) nur für die betroffene Person – der Admin sieht alle nur in der Admin-Ansicht
-    events: [...ev.items.filter((e) => !e.for || e.for === uid || isAdmin).map((e) => fillEvent(e, false)), ...pe.items.map((e) => fillEvent(e, true))]
+    events: [...ev.items.filter((e) => !e.for || e.for === uid || isAdmin).map((e) => fillEvent(e, false)), ...pe.items.filter((e) => (e as unknown as { kind?: string }).kind !== 'post').map((e) => fillEvent(e, true))]
       .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))),
     holidays: ho.items.map((h) => ({ ...h, note: h.note ?? '', end: h.end || h.start })).sort((a, b) => a.start.localeCompare(b.start)),
     lessons: le.items.map((l) => ({ ...l, skip: l.skip ?? [] })),
@@ -44,10 +48,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
     profile: { me: me?.full_name, ...(me?.settings ?? {}) },
     groupWorks: gw.items.map((g) => ({ ...g, groups: g.groups ?? [], description: g.description ?? '', subject: g.subject ?? '' })).sort((a, b) => (a.date || '').localeCompare(b.date || '')),
     classInfo: ci.items.find((c) => c.id === 'main') ?? { id: 'main' },
+    posts: [
+      ...po.items.map((p) => ({ ...p, body: p.body ?? '', private: false })),
+      ...(pe.items as unknown as Post[]).filter((p) => p.kind === 'post').map((p) => ({ ...p, body: p.body ?? '', private: true })),
+    ].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
+    pinned: new Set(pi.items.map((p) => p.id)),
+    groupDone: gd.items,
     accounts,
     loading: ev.loading || ho.loading,
     stale: ev.failed || ho.failed,
-  }), [ev.items, pe.items, ho.items, le.items, ab.items, gr.items, gw.items, ci.items, me, isAdmin, uid, accounts, ev.loading, ho.loading, ev.failed, ho.failed])
+  }), [ev.items, pe.items, ho.items, le.items, ab.items, gr.items, gw.items, ci.items, po.items, pi.items, gd.items, me, isAdmin, uid, accounts, ev.loading, ho.loading, ev.failed, ho.failed])
   return <DataCtx.Provider value={value}>{children}</DataCtx.Provider>
 }
 

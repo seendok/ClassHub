@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 /** Alle Tabellen haben dieselbe Form: id, owner, data (JSON). */
-export type Table = 'events' | 'holidays' | 'lessons' | 'absences' | 'grades' | 'personal' | 'groups' | 'classinfo'
+export type Table = 'events' | 'holidays' | 'lessons' | 'absences' | 'grades' | 'personal' | 'groups' | 'classinfo' | 'posts' | 'pins' | 'group_done'
 export interface Row { id: string; owner: string | null; data: Record<string, unknown> }
 export interface Profile {
   id: string

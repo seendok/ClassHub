@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Menu, NotebookPen, Palmtree, Search, Settings as Cog, ShieldCheck, Sparkles, UserX, Users, X } from 'lucide-react'
+import { CalendarDays, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Menu, MessagesSquare, NotebookPen, Palmtree, Search, Settings as Cog, ShieldCheck, Sparkles, UserX, Users, X } from 'lucide-react'
 import { useStore } from './lib/store'
 import { useData } from './lib/data'
 import { fmt, isoWeek, todayISO } from './lib/dates'
@@ -16,11 +16,13 @@ import Holidays from './pages/Holidays'
 import SettingsPage from './pages/Settings'
 import MyEntries from './pages/MyEntries'
 import Groups from './pages/Groups'
+import Board from './pages/Board'
 import Login, { ChangePassword } from './pages/Login'
 
 export const ROUTES = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'kalender', label: 'Kalender', icon: CalendarDays },
+  { id: 'pinnwand', label: 'Pinnwand', icon: MessagesSquare },
   { id: 'eintraege', label: 'Meine Einträge', icon: NotebookPen },
   { id: 'stundenplan', label: 'Stundenplan', icon: CalendarRange },
   { id: 'pruefungen', label: 'Prüfungen', icon: ClipboardList },
@@ -111,7 +113,7 @@ export function AdminSwitch({ compact }: { compact?: boolean }) {
   )
 }
 
-const MOBILE_TABS: Route[] = ['dashboard', 'kalender', 'eintraege', 'stundenplan']
+const MOBILE_TABS: Route[] = ['dashboard', 'kalender', 'pinnwand', 'stundenplan']
 
 function Shell() {
   const [route, setRoute] = useState<Route>(readRoute())
@@ -131,7 +133,7 @@ function Shell() {
   }, [])
 
   const today = todayISO()
-  const Page = { dashboard: Dashboard, kalender: CalendarPage, eintraege: MyEntries, stundenplan: Timetable, pruefungen: Exams, gruppen: Groups, absenzen: Absences, noten: Grades, ferien: Holidays, einstellungen: SettingsPage }[route]
+  const Page = { dashboard: Dashboard, kalender: CalendarPage, pinnwand: Board, eintraege: MyEntries, stundenplan: Timetable, pruefungen: Exams, gruppen: Groups, absenzen: Absences, noten: Grades, ferien: Holidays, einstellungen: SettingsPage }[route]
   const label = ROUTES.find((r) => r.id === route)!.label
 
   const sidebar = (
@@ -247,7 +249,7 @@ function Shell() {
 }
 
 function SearchDialog({ open, onClose }: { open: boolean; onClose(): void }) {
-  const { events, holidays } = useData()
+  const { events, holidays, posts } = useData()
   const [q, setQ] = useState('')
   useEffect(() => { if (open) setQ('') }, [open])
   const hits = useMemo(() => {
@@ -257,8 +259,10 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose(): void }) {
       .map((e) => ({ key: e.id, title: e.title, meta: `${fmt(e.date)}${e.start ? ' · ' + e.start : ''} · ${catOf(e.category).label}`, color: e.color || catOf(e.category).color, route: (e.private ? 'eintraege' : e.category === 'pruefung' ? 'pruefungen' : 'kalender') as Route, date: e.date }))
     const ho = holidays.filter((h) => [h.title, h.note, holOf(h.type).label].join(' ').toLowerCase().includes(s))
       .map((h) => ({ key: h.id, title: h.title, meta: `${fmt(h.start)}${h.end !== h.start ? ' – ' + fmt(h.end) : ''} · ${holOf(h.type).label}`, color: holOf(h.type).color, route: 'ferien' as Route, date: h.start }))
-    return [...ev, ...ho].slice(0, 40)
-  }, [q, events, holidays])
+    const po = posts.filter((p) => [p.title, p.body, p.subject, p.author].join(' ').toLowerCase().includes(s))
+      .map((p) => ({ key: 'p' + p.id, title: p.title, meta: `${p.type === 'lernziele' ? 'Lernziele' : 'Beitrag'}${p.author ? ' · ' + p.author : ''}`, color: p.type === 'lernziele' ? '#d97706' : '#d90235', route: 'pinnwand' as Route, date: '' }))
+    return [...ev, ...po, ...ho].slice(0, 40)
+  }, [q, events, holidays, posts])
   return (
     <Modal open={open} onClose={onClose} title="Suche">
       <input className="input" placeholder="Titel, Fach, Raum, Lehrperson, Datum …" value={q} onChange={(e) => setQ(e.target.value)} />

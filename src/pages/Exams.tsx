@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import { ClipboardList, Info, Plus, Search } from 'lucide-react'
 import { useData } from '../lib/data'
 import { countdownParts, diffDays, fmt, isoWeek, nowHM, todayISO, weekdayName } from '../lib/dates'
-import { catOf, type ClassEvent } from '../lib/types'
+import { catOf, type ClassEvent, type Post } from '../lib/types'
+import { PostCard, PostForm, blankPost } from './Board'
+import { BookOpen, ChevronDown } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { EventForm, blankEvent } from '../components/forms'
 import { Clamp, Empty, ExportButtons, PageHeader, Segmented, Stat } from '../components/ui'
@@ -16,6 +18,7 @@ export default function Exams() {
   const [q, setQ] = useState('')
   const [tab, setTab] = useState<'next' | 'past' | 'all'>('next')
   const [edit, setEdit] = useState<(Omit<ClassEvent, 'id'> & { id?: string }) | null>(null)
+  const [postEdit, setPostEdit] = useState<Partial<Post> | null>(null)
 
   const all = events.filter((e) => e.category === 'pruefung')
   const upcoming = upcomingExams(events, today, nowHM(now))
@@ -55,7 +58,8 @@ export default function Exams() {
         {list.map((e) => {
           const dd = diffDays(today, e.date)
           return (
-            <button key={e.id} onClick={() => setEdit(e)} className="flex w-full flex-wrap items-center gap-4 px-4 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-ink-800/50">
+            <div key={e.id}>
+            <button onClick={() => setEdit(e)} className="flex w-full flex-wrap items-center gap-4 px-4 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-ink-800/50">
               <div className="w-14 shrink-0 rounded-xl py-1.5 text-center text-white" style={{ background: e.color || catOf('pruefung').color }}>
                 <p className="text-lg font-semibold leading-none">{e.date.slice(8)}</p>
                 <p className="text-[11px] opacity-90">{e.date.slice(5, 7)}.{e.date.slice(2, 4)}</p>
@@ -70,6 +74,8 @@ export default function Exams() {
                 {dd < 0 ? 'vorbei' : dd === 0 ? 'heute' : dd === 1 ? 'morgen' : `in ${dd} Tagen`}
               </span>
             </button>
+            <ExamGoals examId={e.id} onAdd={() => setPostEdit(blankPost('lernziele', e.id))} onEdit={setPostEdit} />
+            </div>
           )
         })}
       </div>
@@ -83,6 +89,27 @@ export default function Exams() {
         </div>
       </div>
       <EventForm open={!!edit} initial={edit} onClose={() => setEdit(null)} />
+      <PostForm initial={postEdit} onClose={() => setPostEdit(null)} />
+    </div>
+  )
+}
+
+/** Lernziele (Beiträge) unter einer Prüfung – aufklappbar */
+function ExamGoals({ examId, onAdd, onEdit }: { examId: string; onAdd(): void; onEdit(p: Post): void }) {
+  const { posts } = useData()
+  const [open, setOpen] = useState(false)
+  const goals = posts.filter((p) => p.type === 'lernziele' && p.examId === examId)
+  return (
+    <div className="-mt-1 px-4 pb-3 sm:pl-[88px]">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {goals.length > 0 && (
+          <button className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 font-medium text-amber-900 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-100" onClick={() => setOpen(!open)} aria-expanded={open}>
+            <BookOpen size={13} />{goals.length} {goals.length === 1 ? 'Lernziel-Beitrag' : 'Lernziel-Beiträge'}<ChevronDown size={13} className={`transition ${open ? 'rotate-180' : ''}`} />
+          </button>
+        )}
+        <button className="rounded-lg px-2 py-1 font-medium text-brand-600 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-ink-800" onClick={onAdd}>+ Lernziele teilen</button>
+      </div>
+      {open && <div className="mt-2 space-y-2">{goals.map((p) => <PostCard key={p.id} post={p} onEdit={onEdit} />)}</div>}
     </div>
   )
 }

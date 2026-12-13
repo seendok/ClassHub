@@ -5,7 +5,8 @@ import { countdownParts, diffDays, fmt, fmtLong, fmtShort, isoWeek, nowHM, today
 import { catOf, holOf } from '../lib/types'
 import { Clamp, Dot, Empty, shortRoom } from '../components/ui'
 import { useStore } from '../lib/store'
-import { myGroup } from './Groups'
+import { allDone, doneOf, myGroup } from './Groups'
+import { PostCard } from './Board'
 import { countLessons, daySchedule, durationMin, fmtMin, statusAt, type Slot } from '../lib/breaks'
 import { clockHMS, isoWeekday, toMin, zurichMinutes } from '../lib/dates'
 import { go } from '../App'
@@ -92,6 +93,8 @@ export default function Dashboard() {
           ) : <p className="mt-3 text-brand-200">Keine anstehenden Prüfungen eingetragen.</p>}
         </div>
       </section>
+
+      <PinnedPosts />
 
       {soon.length > 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
@@ -264,9 +267,9 @@ function LiveNow({ slots }: { slots: Slot[] }) {
 }
 
 function ClassPanel({ today }: { today: string }) {
-  const { classInfo, groupWorks } = useData()
+  const { classInfo, groupWorks, groupDone } = useData()
   const { uid } = useStore()
-  const mine = groupWorks.filter((w) => (!w.date || w.date >= today) && myGroup(w, uid)).slice(0, 3)
+  const mine = groupWorks.filter((w) => { const g = myGroup(w, uid); return (!w.date || w.date >= today) && g && !doneOf(groupDone, w, g) && !allDone(groupDone, w) }).slice(0, 3)
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-ink-800/60">
@@ -290,5 +293,16 @@ function ClassPanel({ today }: { today: string }) {
         </ul>
       ) : <p className="muted text-sm">Du bist gerade in keiner Gruppenarbeit eingeteilt.</p>}
     </div>
+  )
+}
+
+function PinnedPosts() {
+  const { posts, pinned } = useData()
+  const list = posts.filter((p) => pinned.has(p.id))
+  if (!list.length) return null
+  return (
+    <section aria-label="Angepinnt" className="grid gap-3 md:grid-cols-2">
+      {list.slice(0, 4).map((p) => <PostCard key={p.id} post={p} compact />)}
+    </section>
   )
 }

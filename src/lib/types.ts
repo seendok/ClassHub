@@ -130,3 +130,21 @@ export interface GroupWork {
 }
 /** Allgemeine Infos zur Klasse (ein Dokument mit id «main») */
 export interface ClassInfo { id: string; klassenchef?: string; stellvertretung?: string }
+
+/** Beitrag auf der Pinnwand (öffentlich in «posts», privat in «personal» mit kind «post») */
+export type PostKind = 'beitrag' | 'lernziele'
+export interface Post {
+  id: string
+  owner?: string | null
+  kind: 'post'
+  type: PostKind
+  title: string
+  body: string
+  examId?: string // bei Lernzielen: die Prüfung
+  subject?: string
+  author?: string
+  createdAt: string // ISO
+  private?: boolean
+}
+/** Erledigte Gruppe einer Gruppenarbeit */
+export interface GroupDone { id: string; owner?: string | null; workId: string; group: string; by: string; at: string }

@@ -6,9 +6,15 @@ import { catOf, type ClassEvent } from '../lib/types'
 import { EventForm, blankEvent } from '../components/forms'
 import { Clamp, Empty, ExportButtons, PageHeader, Segmented } from '../components/ui'
 import { useStore } from '../lib/store'
+import { PostCard, PostForm, blankPost } from './Board'
+import type { Post } from '../lib/types'
+import { CalendarPlus, MessageSquarePlus } from 'lucide-react'
+import { Modal } from '../components/ui'
 
 export default function MyEntries() {
-  const { events } = useData()
+  const { events, posts } = useData()
+  const [choose, setChoose] = useState(false)
+  const [postEdit, setPostEdit] = useState<Partial<Post> | null>(null)
   const today = todayISO()
   const [tab, setTab] = useState<'next' | 'past'>('next')
   const [edit, setEdit] = useState<(Omit<ClassEvent, 'id'> & { id?: string }) | null>(null)
@@ -17,7 +23,8 @@ export default function MyEntries() {
   const [vis, setVis] = useState<'all' | 'p' | 'c'>('all')
   const shown = mine.filter((e) => vis === 'all' || (vis === 'p') === !!e.private)
   const list = tab === 'next' ? shown.filter((e) => (e.endDate || e.date) >= today) : shown.filter((e) => (e.endDate || e.date) < today).reverse()
-  const newEntry = () => setEdit(blankEvent(today, 'abgabe'))
+  const newEntry = () => setChoose(true)
+  const myPosts = posts.filter((p) => p.private || p.owner === uid)
 
   return (
     <div>
@@ -55,7 +62,24 @@ export default function MyEntries() {
           )
         })}
       </div>
+      <section className="mt-8">
+        <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Meine Beiträge</h2>
+          <button className="btn-ghost text-sm" onClick={() => setPostEdit(blankPost())}><Plus size={16} />Beitrag</button></div>
+        {myPosts.length ? <div className="space-y-3">{myPosts.map((p) => <PostCard key={p.id} post={p} onEdit={setPostEdit} />)}</div>
+          : <p className="muted text-sm">Noch keine Beiträge. Teile z. B. Lernziele zu einer Prüfung.</p>}
+      </section>
+      <Modal open={choose} onClose={() => setChoose(false)} title="Was möchtest du erstellen?">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button className="card flex flex-col items-start gap-2 p-4 text-left transition hover:ring-2 hover:ring-brand-400" onClick={() => { setChoose(false); setEdit(blankEvent(today, 'abgabe')) }}>
+            <CalendarPlus size={22} className="text-brand-600 dark:text-brand-300" /><span className="font-semibold">Termin</span><span className="muted text-sm">Mit Datum – erscheint im Kalender, z. B. Präsentation oder Abgabe.</span>
+          </button>
+          <button className="card flex flex-col items-start gap-2 p-4 text-left transition hover:ring-2 hover:ring-brand-400" onClick={() => { setChoose(false); setPostEdit(blankPost()) }}>
+            <MessageSquarePlus size={22} className="text-brand-600 dark:text-brand-300" /><span className="font-semibold">Beitrag</span><span className="muted text-sm">Text auf der Pinnwand, z. B. Lernziele zu einer Prüfung.</span>
+          </button>
+        </div>
+      </Modal>
       <EventForm open={!!edit} initial={edit} onClose={() => setEdit(null)} />
+      <PostForm initial={postEdit} onClose={() => setPostEdit(null)} />
     </div>
   )
 }

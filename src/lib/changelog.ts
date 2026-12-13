@@ -9,6 +9,10 @@ export interface Patch {
 
 export const CHANGELOG: Patch[] = [
   {
+    version: '1.16', date: '2026-12-13', title: 'Pinnwand, Lernziele & erledigte Gruppen',
+    changes: ['Neue Pinnwand: Beiträge statt nur Termine – öffentlich oder privat.', 'Lernziele zu einer Prüfung teilen; sie erscheinen direkt bei der Prüfung.', 'Der Admin kann Beiträge oben anpinnen und wieder loslösen; Angepinntes steht auch auf dem Dashboard.', 'Gruppen können ihre Gruppenarbeit als «Erledigt» abschliessen.'],
+  },
+  {
     version: '1.15', date: '2026-12-13', title: 'Gruppen & Klassenchef',
     changes: ['Neue Seite «Gruppen»: Gruppenarbeiten mit Einteilung, Thema und Datum. Deine Gruppe ist hervorgehoben.', 'Der Admin kann Gruppen von Hand oder zufällig einteilen.', 'Das Dashboard zeigt den Klassenchef und deine nächsten Gruppenarbeiten.'],
   },
