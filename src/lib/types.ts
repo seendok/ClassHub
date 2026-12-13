@@ -84,10 +84,20 @@ export interface Absence {
 }
 
 export const HKBS = ['A', 'B', 'C', 'D', 'E', 'F'] as const
+/** Fächer (Lernbereiche) gemäss Stundenplan */
+export const FAECHER = [
+  { id: 'BF', name: 'Business Finance', color: '#3b5b9a' },
+  { id: 'BT', name: 'Business Technology', color: '#0284c7' },
+  { id: 'KD', name: 'Kommunikation Deutsch', color: '#7c3aed' },
+  { id: 'KE', name: 'Kommunikation Englisch', color: '#0d9488' },
+  { id: 'KF', name: 'Kommunikation Französisch', color: '#db2777' },
+  { id: 'Sport', name: 'Sport', color: '#16a34a' },
+] as const
 export interface Grade {
   id: string
   label: string
-  hkb: string
+  hkb: string // '' = keinem HKB zugeordnet
+  subject?: string // Fach, z. B. 'KD'; '' = keinem Fach zugeordnet
   grade: number
   weight: number
   date: string
