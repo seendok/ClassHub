@@ -84,6 +84,9 @@ export interface Absence {
 }
 
 export const HKBS = ['A', 'B', 'C', 'D', 'E', 'F'] as const
+/** Französisch (KF) zählt nicht zu einem HKB, sondern zum Wahlpflichtbereich */
+export const WPB = 'WPB'
+export const areaOfSubject = (subject?: string) => (subject === 'KF' ? WPB : '')
 /** Fächer (Lernbereiche) gemäss Stundenplan */
 export const FAECHER = [
   { id: 'BF', name: 'Business Finance', color: '#3b5b9a' },

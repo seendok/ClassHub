@@ -4,12 +4,12 @@ import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer,
 import { useData } from '../lib/data'
 import { backend } from '../lib/backend'
 import { fmt, todayISO } from '../lib/dates'
-import { FAECHER, HKBS, type Grade } from '../lib/types'
+import { FAECHER, HKBS, WPB, type Grade } from '../lib/types'
 import { best, f2, overallAvg, requiredForOverall, requiredGrade, roundHalf, simpleAvg, validGrade, verdict, weightedAvg, worst } from '../lib/grades'
 import { useStore, useWriter } from '../lib/store'
 import { DeleteButton, ExportButtons, Field, Modal, PageHeader, Segmented, Stat } from '../components/ui'
 
-const HKB_COLORS: Record<string, string> = { A: '#2f4f8a', B: '#0d9488', C: '#7c3aed', D: '#d97706', E: '#db2777', F: '#0284c7' }
+const HKB_COLORS: Record<string, string> = { A: '#2f4f8a', B: '#0d9488', C: '#7c3aed', D: '#d97706', E: '#db2777', F: '#0284c7', WPB: '#be185d' }
 type View = 'hkb' | 'fach'
 interface Group { key: string; label: string; short: string; color: string }
 const subjectName = (id?: string) => FAECHER.find((f) => f.id === id)?.name ?? ''
@@ -27,7 +27,8 @@ export default function Grades() {
   const keyOf = (g: Grade) => (view === 'hkb' ? g.hkb || '' : g.subject || '')
   const groups: Group[] = useMemo(() => {
     const base: Group[] = view === 'hkb'
-      ? HKBS.map((h) => ({ key: h, label: `HKB ${h}`, short: h, color: HKB_COLORS[h] }))
+      ? [...HKBS.map((h) => ({ key: h as string, label: `HKB ${h}`, short: h as string, color: HKB_COLORS[h] })),
+         { key: WPB, label: 'WPB · Wahlpflichtbereich (KF)', short: 'WPB', color: HKB_COLORS.WPB }]
       : FAECHER.map((f) => ({ key: f.id, label: f.id === 'Sport' ? 'Sport' : `${f.id} · ${f.name}`, short: f.id === 'Sport' ? 'Sp' : f.id, color: f.color }))
     // Noten ohne Zuordnung in dieser Ansicht separat zeigen
     return grades.some((g) => !keyOf(g)) ? [...base, { key: '', label: view === 'hkb' ? 'Ohne HKB' : 'Ohne Fach', short: '–', color: '#64748b' }] : base
@@ -52,18 +53,18 @@ export default function Grades() {
     </div>
   )
 
-  const chart = groups.filter((g) => g.key).map((g) => ({ name: view === 'hkb' ? `HKB ${g.key}` : g.key, h: g.key, color: g.color, Schnitt: weightedAvg(byHkb[g.key]) }))
+  const chart = groups.filter((g) => g.key).map((g) => ({ name: view === 'hkb' && g.key !== WPB ? `HKB ${g.key}` : g.key, h: g.key, color: g.color, Schnitt: weightedAvg(byHkb[g.key]) }))
   return (
     <div>
       <PageHeader title="Notenrechner" subtitle={<span className="inline-flex items-center gap-1"><Lock size={13} />Deine Noten sind privat – nur du siehst sie, auch der Admin nicht.</span>}
         actions={<>
           <ExportButtons filename="Notenuebersicht" sheets={[
             { name: 'Noten', rows: grades.map((g) => ({ Fach: g.subject || '', HKB: g.hkb, Bezeichnung: g.label, Note: g.grade, Gewichtung: g.weight || 1, Datum: fmt(g.date), Bemerkungen: g.note })) },
-            { name: 'Nach HKB', rows: HKBS.map((h) => grades.filter((g) => g.hkb === h)).map((gs, i) => ({ HKB: HKBS[i], Anzahl: gs.length, Durchschnitt: Number(f2(simpleAvg(gs))) || '', 'Gewichteter Durchschnitt': Number(f2(weightedAvg(gs))) || '' })) },
+            { name: 'Nach HKB', rows: [...HKBS, WPB].map((h) => grades.filter((g) => g.hkb === h)).map((gs, i) => ({ HKB: [...HKBS, WPB][i], Anzahl: gs.length, Durchschnitt: Number(f2(simpleAvg(gs))) || '', 'Gewichteter Durchschnitt': Number(f2(weightedAvg(gs))) || '' })) },
             { name: 'Nach Fach', rows: FAECHER.map((f) => grades.filter((g) => g.subject === f.id)).map((gs, i) => ({ Fach: FAECHER[i].id, Anzahl: gs.length, Durchschnitt: Number(f2(simpleAvg(gs))) || '', 'Gewichteter Durchschnitt': Number(f2(weightedAvg(gs))) || '' })) },
             { name: 'Aktuelle Ansicht', rows: groups.map((gr) => gr.key).map((h) => ({ Gruppe: groupLabel(h), Anzahl: byHkb[h].length, Durchschnitt: Number(f2(simpleAvg(byHkb[h]))) || '', 'Gewichteter Durchschnitt': Number(f2(weightedAvg(byHkb[h]))) || '', Beste: best(byHkb[h]) ?? '', Schlechteste: worst(byHkb[h]) ?? '' })) },
           ]} />
-          <button className="btn-primary" onClick={() => setEdit(view === 'hkb' ? { hkb: scope } : { subject: scope })}><Plus size={16} />Note</button>
+          <button className="btn-primary" onClick={() => setEdit(view === 'hkb' ? (scope === WPB ? { hkb: WPB, subject: 'KF' } : { hkb: scope }) : { subject: scope, hkb: scope === 'KF' ? WPB : '' })}><Plus size={16} />Note</button>
         </>} />
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -155,14 +156,14 @@ export default function Grades() {
                 {gs.map((g) => (
                   <li key={g.id}>
                     <button onClick={() => setEdit(g)} className="flex w-full items-center gap-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-navy-800/50">
-                      <span className="min-w-0 flex-1"><span className="block truncate text-sm">{g.label}</span><span className="muted block text-xs">{[view === 'hkb' ? (g.subject || '') : (g.hkb ? `HKB ${g.hkb}` : ''), fmt(g.date), (g.weight || 1) !== 1 ? `Gewicht ${g.weight}` : ''].filter(Boolean).join(' · ')}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block truncate text-sm">{g.label}</span><span className="muted block text-xs">{[view === 'hkb' ? (g.subject || '') : (g.hkb ? (g.hkb === WPB ? WPB : `HKB ${g.hkb}`) : ''), fmt(g.date), (g.weight || 1) !== 1 ? `Gewicht ${g.weight}` : ''].filter(Boolean).join(' · ')}</span></span>
                       <span className="text-base font-semibold tabular-nums" style={{ color: gradeColor(g.grade) }}>{g.grade.toFixed(1)}</span>
                     </button>
                   </li>
                 ))}
               </ul>
               {gs.length > 0 && <p className="muted mt-2 text-xs">Für {target.toFixed(1)} nötig (nächste Note, Gewicht 1): <b className="text-slate-700 dark:text-slate-200">{verdict(r) === 'impossible' ? 'nicht erreichbar' : verdict(r) === 'secured' ? 'gesichert' : r.toFixed(2)}</b></p>}
-              {h && <button className="btn-outline mt-3" onClick={() => setEdit(view === 'hkb' ? { hkb: h } : { subject: h })}><Plus size={16} />Note in {view === 'hkb' ? `HKB ${h}` : h}</button>}
+              {h && <button className="btn-outline mt-3" onClick={() => setEdit(view === 'hkb' ? (h === WPB ? { hkb: WPB, subject: 'KF' } : { hkb: h }) : { subject: h, hkb: h === 'KF' ? WPB : '' })}><Plus size={16} />Note in {view === 'hkb' && h !== WPB ? `HKB ${h}` : h}</button>}
             </div>
           )
         })}
@@ -189,7 +190,7 @@ function GradeForm({ initial, onClose }: { initial: Partial<Grade> | null; onClo
     if (!validGrade(grade)) return setErr('Die Note muss zwischen 1.0 und 6.0 liegen.')
     if (!(weight > 0)) return setErr('Die Gewichtung muss grösser als 0 sein.')
     if (!g.hkb && !g.subject) return setErr('Bitte Fach oder HKB wählen (am besten beides).')
-    if (await save('grades', { id: g.id, label: g.label.trim(), subject: g.subject || '', hkb: g.hkb || '', grade, weight, date: g.date || '', note: g.note || '' })) onClose()
+    if (await save('grades', { id: g.id, label: g.label.trim(), subject: g.subject || '', hkb: g.subject === 'KF' ? WPB : (g.hkb === WPB ? '' : g.hkb || ''), grade, weight, date: g.date || '', note: g.note || '' })) onClose()
   }
   const up = (p: Partial<typeof g>) => setG((x) => ({ ...x, ...p }))
   return (
@@ -203,12 +204,20 @@ function GradeForm({ initial, onClose }: { initial: Partial<Grade> | null; onClo
           const label = e.target.value
           // Fach aus der Bezeichnung erkennen, z. B. «KD · 3. Prüfung»
           const m = /\b(BF|BT|KD|KE|KF)\b/.exec(label.toUpperCase())
-          up({ label, ...(m && !g.subject ? { subject: m[1] } : {}) })
+          up({ label, ...(m && !g.subject ? { subject: m[1], ...(m[1] === 'KF' ? { hkb: WPB } : {}) } : {}) })
         }} placeholder="z. B. KD · 3. Prüfung" /></Field>
-        <Field label="Fach"><select className="input" value={g.subject || ''} onChange={(e) => up({ subject: e.target.value })}>
+        <Field label="Fach"><select className="input" value={g.subject || ''} onChange={(e) => {
+          const subject = e.target.value
+          // KF gehört immer zum WPB; beim Wechsel weg von KF den WPB wieder entfernen
+          up({ subject, hkb: subject === 'KF' ? WPB : g.hkb === WPB ? '' : g.hkb })
+        }}>
           <option value="">– kein Fach –</option>{FAECHER.map((f) => <option key={f.id} value={f.id}>{f.id === 'Sport' ? 'Sport' : `${f.id} · ${f.name}`}</option>)}</select></Field>
-        <Field label="HKB"><select className="input" value={g.hkb || ''} onChange={(e) => up({ hkb: e.target.value })}>
-          <option value="">– kein HKB –</option>{HKBS.map((h) => <option key={h} value={h}>HKB {h}</option>)}</select></Field>
+        <Field label={g.subject === 'KF' ? 'Bereich' : 'HKB'}>
+          {g.subject === 'KF'
+            ? <select className="input" value={WPB} disabled><option value={WPB}>WPB · Wahlpflichtbereich</option></select>
+            : <select className="input" value={g.hkb || ''} onChange={(e) => up({ hkb: e.target.value })}>
+              <option value="">– kein HKB –</option>{HKBS.map((h) => <option key={h} value={h}>HKB {h}</option>)}</select>}
+        </Field>
         <Field label="Note (1.0 – 6.0)"><input className="input" inputMode="decimal" value={g.gradeStr} onChange={(e) => up({ gradeStr: e.target.value })} placeholder="4.5" /></Field>
         <Field label="Gewichtung (leer = 1)"><input className="input" inputMode="decimal" value={g.weightStr} onChange={(e) => up({ weightStr: e.target.value })} placeholder="1" /></Field>
         <Field label="Prüfungsdatum"><input type="date" className="input" value={g.date || ''} onChange={(e) => up({ date: e.target.value })} /></Field>
