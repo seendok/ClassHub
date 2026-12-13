@@ -9,7 +9,9 @@ export interface Slot {
   occ?: Occ
 }
 
-const isSOL = (o: Occ) => /^SOL\b/i.test(o.title.trim())
+export const isSOL = (o: Occ) => /^SOL\b/i.test(o.title.trim())
+/** Anzahl Lektionen ohne SOL */
+export const countLessons = (list: Occ[]) => list.filter((o) => !isSOL(o)).length
 /** Mittagspause nur am Dienstag (2) und Mittwoch (3) */
 const LUNCH_DAYS = [2, 3]
 /** Ab dieser Lücke gilt es als Mittag statt als normale Pause */

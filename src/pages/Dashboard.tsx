@@ -5,7 +5,7 @@ import { countdownParts, diffDays, fmt, fmtLong, fmtShort, isoWeek, nowHM, today
 import { catOf, holOf } from '../lib/types'
 import { Clamp, Dot, Empty, shortRoom } from '../components/ui'
 import { useStore } from '../lib/store'
-import { daySchedule, durationMin, fmtMin, statusAt, type Slot } from '../lib/breaks'
+import { countLessons, daySchedule, durationMin, fmtMin, statusAt, type Slot } from '../lib/breaks'
 import { clockHMS, isoWeekday, toMin, zurichMinutes } from '../lib/dates'
 import { go } from '../App'
 
@@ -53,7 +53,7 @@ export default function Dashboard() {
             <p className="muted text-sm">{fmtLong(today)} · KW {isoWeek(today)}</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{greet}, {firstName}!</h1>
             <p className="muted mt-2 max-w-lg">
-              {free ? `Heute ist unterrichtsfrei: ${free.title}.` : todayLessons.length ? `Heute stehen ${todayLessons.length} Lektionen auf dem Plan.` : 'Für heute sind keine Lektionen eingetragen.'}
+              {free ? `Heute ist unterrichtsfrei: ${free.title}.` : countLessons(todayLessons) ? `Heute ${countLessons(todayLessons) === 1 ? 'steht 1 Lektion' : `stehen ${countLessons(todayLessons)} Lektionen`} auf dem Plan${todayLessons.length > countLessons(todayLessons) ? ' (plus SOL)' : ''}.` : todayLessons.length ? 'Heute steht nur SOL auf dem Plan.' : 'Für heute sind keine Lektionen eingetragen.'}
               {exams.length ? ` ${exams.length} Prüfungen stehen noch an.` : ''}
             </p>
             <LiveNow slots={slots} />
@@ -166,13 +166,15 @@ function WeekStrip({ today }: { today: string }) {
     <ul className="space-y-1">
       {days.map((day) => {
         const ev = d.events.filter((e) => day >= e.date && day <= (e.endDate || e.date))
-        const n = lessonsOn(d.lessons, d.holidays, day).length
+        const all = lessonsOn(d.lessons, d.holidays, day)
+        const n = countLessons(all)
+        const sol = all.length - n
         return (
           <li key={day} className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm">
             <span className={`w-[5.5rem] shrink-0 whitespace-nowrap font-medium ${day === today ? 'text-brand-600 dark:text-brand-300' : ''}`}>{weekdayName(day).slice(0, 2)} {fmtShort(day)}</span>
             <span className="flex min-w-0 flex-1 flex-wrap gap-1">
               {ev.map((e) => <span key={e.id} className="chip max-w-full truncate text-white" style={{ background: e.color || catOf(e.category).color }}>{e.title}</span>)}
-              {!ev.length && <span className="muted text-xs">{n ? `${n} ${n === 1 ? 'Lektion' : 'Lektionen'}` : '–'}</span>}
+              {!ev.length && <span className="muted text-xs">{n ? `${n} ${n === 1 ? 'Lektion' : 'Lektionen'}${sol ? ' + SOL' : ''}` : sol ? 'nur SOL' : '–'}</span>}
             </span>
           </li>
         )
