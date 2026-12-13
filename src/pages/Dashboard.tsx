@@ -38,7 +38,8 @@ export default function Dashboard() {
   const todayEvents = d.events.filter((e) => today >= e.date && today <= (e.endDate || e.date))
   const free = freeDay(d.holidays, today)
   const hols = d.holidays.filter((h) => h.end >= today && h.type !== 'veranstaltung').slice(0, 4)
-  const { isAdmin } = useStore()
+  const { isAdmin, me: account } = useStore()
+  const firstName = (account?.full_name || '').trim().split(/\s+/)[0] || 'THS 1c'
   const me = isAdmin ? undefined : d.profile.me
   const myAbs = me ? d.absences.filter((a) => a.student === me) : d.absences
   const total = myAbs.reduce((s, a) => s + (a.lessons || 0), 0)
@@ -50,7 +51,7 @@ export default function Dashboard() {
         <div className="card flex flex-col justify-between p-6">
           <div>
             <p className="muted text-sm">{fmtLong(today)} · KW {isoWeek(today)}</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{greet}, THS 1c</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{greet}, {firstName}</h1>
             <p className="muted mt-2 max-w-lg">
               {free ? `Heute ist unterrichtsfrei: ${free.title}.` : todayLessons.length ? `Heute stehen ${todayLessons.length} Lektionen auf dem Plan.` : 'Für heute sind keine Lektionen eingetragen.'}
               {exams.length ? ` ${exams.length} Prüfungen stehen noch an.` : ''}
