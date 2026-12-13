@@ -4,7 +4,7 @@ import { useStore } from './lib/store'
 import { useData } from './lib/data'
 import { fmt, isoWeek, todayISO } from './lib/dates'
 import { catOf, holOf } from './lib/types'
-import { Modal, Dot } from './components/ui'
+import { Modal, Dot, Logo } from './components/ui'
 import Dashboard from './pages/Dashboard'
 import CalendarPage from './pages/Calendar'
 import Timetable from './pages/Timetable'
@@ -95,7 +95,7 @@ function Shell() {
   const sidebar = (
     <nav className="flex h-full flex-col gap-1 overflow-y-auto p-3" aria-label="Hauptnavigation">
       <div className="mb-4 flex items-center gap-3 px-2 pt-2">
-        <div className="grid h-10 w-10 place-items-center rounded-xl bg-navy-700 text-sm font-bold text-white dark:bg-navy-500">1c</div>
+        <Logo className="h-11 w-11" />
         <div className="leading-tight">
           <p className="font-semibold">ClassHub</p>
           <p className="muted text-xs">THS 1c · Benedict Zürich</p>
@@ -130,7 +130,7 @@ function Shell() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-navy-800 dark:bg-navy-950/85">
         <div className="flex items-center gap-2 px-4 py-2.5 md:px-8">
           <div className="flex min-w-0 items-center gap-2 md:hidden">
-            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-navy-700 text-xs font-bold text-white dark:bg-navy-500">1c</div>
+            <Logo className="h-8 w-8" />
             <p className="truncate font-semibold">{label}</p>
           </div>
           <button onClick={() => setSearch(true)} aria-label="Suchen"

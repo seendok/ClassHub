@@ -30,3 +30,8 @@
   .stack td::before { content: attr(data-l); float: inline-start; width: 7.5em; margin-inline-start: -8em; color: rgb(100 116 139); font-size: 12px; }
   .stack td:empty { display: none; }
 }
+/* Handy: nie breiter als der Bildschirm */
+@layer base {
+  html, body { overflow-x: clip; max-width: 100%; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}

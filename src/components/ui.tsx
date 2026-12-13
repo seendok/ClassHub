@@ -110,3 +110,7 @@ export function ExportButtons({ filename, sheets, ics }: { filename: string; she
 export function ReadOnlyNote({ text = 'Nur Administratoren können hier Änderungen vornehmen.' }: { text?: string }) {
   return <p className="muted rounded-xl bg-slate-100 px-3 py-2 text-xs dark:bg-navy-800">{text}</p>
 }
+
+export function Logo({ className = 'h-10 w-10' }: { className?: string }) {
+  return <img src={`${import.meta.env.BASE_URL}logo.png`} alt="ClassHub" className={`shrink-0 rounded-[22%] ${className}`} draggable={false} />
+}

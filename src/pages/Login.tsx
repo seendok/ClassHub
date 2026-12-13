@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Eye, EyeOff, Lock } from 'lucide-react'
 import { backend, toUsername } from '../lib/backend'
 import { useStore } from '../lib/store'
+import { Logo } from '../components/ui'
 
 export default function Login() {
   const [u, setU] = useState('')
@@ -21,7 +22,7 @@ export default function Login() {
     <div className="grid min-h-screen place-items-center bg-navy-900 px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3 text-white">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-lg font-bold">1c</div>
+          <Logo className="h-16 w-16 shadow-lg ring-1 ring-white/10" />
           <div><p className="text-xl font-semibold">ClassHub</p><p className="text-sm text-navy-200">THS 1c · Benedict-Schule Zürich</p></div>
         </div>
         <form onSubmit={submit} className="card space-y-4 p-6">
